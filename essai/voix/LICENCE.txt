@@ -1,0 +1,23 @@
+Voix du jeu Mission Sponsor
+===========================
+
+Les répliques (fichiers *.mp3 de ce dossier) ont été générées à l'avance avec
+Chatterbox Multilingual de Resemble AI (https://github.com/resemble-ai/chatterbox),
+une IA de voix libre (licence MIT), utilisée gratuitement, sans compte ni abonnement.
+
+Chaque personnage imite le timbre d'un lecteur du corpus Multilingual LibriSpeech
+(MLS, français, licence CC BY 4.0, https://www.openslr.org/94/), lui-même issu des
+livres audio du domaine public de LibriVox :
+- Le directeur du club : lecteur MLS 1770
+- M. Mercier : lecteur MLS 8128
+- Le coach : lecteur MLS 6318
+- La standardiste / l'hôtesse : lectrice MLS 7591
+- Le récit : lectrice MLS 10087
+- Le GPS : lectrice MLS 10177
+- Le commentateur : lecteur MLS 4193
+
+Crédit : Pratap, V. et al., « MLS: A Large-Scale Multilingual Dataset for Speech
+Research », 2020 (CC BY 4.0).
+
+Les données de mouvement des lèvres (dans index.html, bloc « voixdata ») sont
+calculées à partir de ces enregistrements.
