@@ -84,6 +84,46 @@ p{margin:0 0 10px}
 .btn.sm{min-height:40px;font-size:15px;padding:6px 14px}
 .btn.b{background:var(--blue);color:#fff}.btn.r{background:var(--red);color:#fff}
 .coach{border-left:4px solid var(--lime);background:rgba(212,255,58,.07);padding:10px 14px;border-radius:8px;margin:8px 0}
+/* documents du dossier */
+.doclab{font:600 12px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--lime);margin:10px 0 4px}
+.doc{color:#1c2420;background:#f7f5ef;border-radius:10px;padding:12px 14px;margin:0 0 8px;font-size:15px;line-height:1.4;box-shadow:0 6px 18px #0007;transform:rotate(-.3deg)}
+.doc p{margin:0 0 6px}.doc p:last-child{margin:0}
+.doc .dt{font:700 16px Oswald,sans-serif;color:#0f7a4a;margin-bottom:6px;text-transform:uppercase}
+.doc dl{display:grid;grid-template-columns:minmax(90px,auto) minmax(0,1fr);gap:3px 12px;margin:0}
+.doc dt{font-weight:700;color:#55605a}.doc dd{margin:0}
+.doc table{width:100%;border-collapse:collapse;font-size:14px}
+.doc th{text-align:left;font:600 12px Oswald,sans-serif;text-transform:uppercase;color:#55605a;border-bottom:2px solid #0f7a4a;padding:3px 6px}
+.doc td{padding:4px 6px;border-bottom:1px solid #0001;vertical-align:top}
+.doc td:last-child,.doc th:last-child{text-align:right;white-space:nowrap}
+.doc tfoot td{font-weight:700;border-top:2px solid #1c2420;border-bottom:0;color:#b3001b}
+.doc.mail{background:#fff;padding:0;overflow:hidden;transform:none}
+.doc.mail .mh{background:#eef1f4;padding:8px 14px;font-size:13px;color:#55605a;display:grid;gap:1px}
+.doc.mail .mh b{font-size:16px;color:#1c2420}.doc.mail .mb{padding:10px 14px}
+.doc.art{font-family:Georgia,'Times New Roman',serif;background:#f3efe4}
+.doc.art .src{font:600 11px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#8a7f6a;border-bottom:1px solid #0002;padding-bottom:4px;margin-bottom:6px}
+.doc.art h3{font-size:19px;line-height:1.2;margin:0 0 6px}
+.doc.sms{background:#15191c;color:#fff;transform:none;max-width:420px}
+.doc.sms .sh{display:flex;justify-content:space-between;font-size:13px;color:#a9bdb1;margin-bottom:6px}.doc.sms .sh b{color:#fff}
+.doc.sms .bub{background:#2b3238;border-radius:16px 16px 16px 4px;padding:8px 12px;display:inline-block;margin:0}
+.doc.ct{font-family:Georgia,'Times New Roman',serif}
+.doc.ct h3{text-align:center;font:700 17px Oswald,sans-serif;text-transform:uppercase;margin:0 0 8px}
+.doc.ct ol{margin:0 0 10px;padding-left:20px}.doc.ct li{margin-bottom:4px}
+.doc.ct .sig{display:grid;grid-template-columns:1fr 1fr;gap:20px;font:13px Barlow,sans-serif;color:#55605a}.doc.ct .sig span{border-top:1px solid #1c2420;padding-top:3px}
+details.docd{margin:0 0 8px}details.docd summary{cursor:pointer;font-size:14px;color:var(--mut);min-height:32px;display:flex;align-items:center}
+details.docd summary:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+/* réplique du personnage après le verdict */
+.rep{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;align-items:start;background:#ffffff0d;border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.rep .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:#06110d;font:700 13px Oswald,sans-serif}
+.rep .who{margin:0;font-size:13px}.rep .say{grid-column:2;font-style:italic}
+/* jauge de confiance du prospect */
+.trust{align-self:center;width:min(760px,100%);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:#050b08dd;border:1px solid #1d2a22;border-radius:99px;padding:4px 14px;font:600 13px Oswald,sans-serif;text-transform:uppercase}
+.trust i{height:8px;border-radius:99px;background:#ffffff1a;overflow:hidden;display:block}
+.trust i b{display:block;height:100%;border-radius:99px;transition:width 1.2s ease,background 1.2s}
+.trust em{font-style:normal;font-variant-numeric:tabular-nums;min-width:3.5em;text-align:right}
+.trust.up{animation:tup .9s ease}.trust.down{animation:tdn .6s ease}
+@keyframes tup{40%{box-shadow:0 0 0 3px var(--lime)}}@keyframes tdn{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+/* rendu plus cinéma : vignette sur la scène 3D */
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:6px 0 10px}
 .res div{background:#ffffff0d;border-radius:12px;padding:8px 12px;font-size:14px}
 .res b{display:block;font:700 28px/1.1 Oswald,sans-serif;color:var(--lime)}
@@ -138,6 +178,7 @@ input.name:focus{border-color:var(--tc)}
 @media(prefers-reduced-motion:reduce){.clock.hot,.say .cur{animation:none}.pop.go,.lvl.go{animation-duration:.01s}}
 </style></head><body>
 <canvas id="stage" aria-hidden="true"></canvas>
+<div id="vig"></div>
 <div id="wipe"><svg viewBox="-130 -135 260 270" aria-hidden="true"><path d="M0-120 110-80 95 40 0 125-95 40-110-80Z" fill="#0f7a4a" stroke="#d4ff3a" stroke-width="10"/><text x="0" y="20" text-anchor="middle" font-family="Oswald,Impact,sans-serif" font-size="64" font-weight="700" fill="#d4ff3a" id="wipeTxt">FC</text></svg></div>
 <div class="var" id="var"><b>VAR</b><span>Vérification en cours…</span></div>
 <div class="cardfx" id="cardfx"></div>
@@ -148,6 +189,7 @@ input.name:focus{border-color:var(--tc)}
     <div class="mid"><div class="clock" id="clock">--</div><small id="hStep">Avant-match</small></div>
     <div class="tm r" id="hR"><span id="hRn">Question</span><b id="hRs">-</b></div>
   </header>
+  <div class="trust" id="trust" hidden><span id="trustN">Confiance</span><i><b id="trustB"></b></i><em id="trustV">50 %</em></div>
   <div class="grow"></div>
   <section class="card" id="card" aria-live="polite"><p class="who">Chargement du stade…</p><h1>Mission Sponsor</h1></section>
   <section class="dash" id="dash" hidden></section>
@@ -159,7 +201,11 @@ input.name:focus{border-color:var(--tc)}
 <!-- ============ SCÉNARIO : remplacer ce bloc pour un autre cours ============
 decor : directeur, tactique, standard, voiture, showroom, reunion, prospect, vip
 perso : directeur, mercier, standardiste, coach, gps
-pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge -->
+pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
+rep (dans un choix) : la réplique du personnage quand l'équipe choisit cette réponse ; repPerso (étape) : qui réplique, sinon perso
+doc (étape, facultatif) : pièce du dossier affichée avec la situation. type : mail, sms, article, fiche, tableau, contrat
+sfx (étape, facultatif) : appel, clavier, porte, stylo, notif (les sms et mails sonnent tout seuls)
+jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 = première étape) -->
 <script type="application/json" id="scenario">
 {
  "titre": "Mission Sponsor",
@@ -182,7 +228,7 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
  ],
  "accueil": {
   "perso": "directeur",
-  "texte": "Entrez, entrez. Asseyez-vous. Je ne vais pas tourner autour du pot : notre sponsor maillot ne renouvelle pas son contrat. Il manque 80 000 € au budget de la saison prochaine. Je ne vous demande pas de jouer un match, je vous demande de m'en gagner un autre : trouver un nouveau partenaire et le faire signer. Dix-huit situations vous attendent, du premier coup de fil jusqu'à la signature. Chacun vote sur son téléphone, et c'est la majorité de l'équipe qui décide. Bonne réponse, ce sont des points. Rapidité, c'est un bonus. Bonnes réponses à la suite, c'est un bonus de série. Les mauvais choix peuvent vous coûter un carton rouge. Allez, au boulot !"
+  "texte": "Entrez, entrez. Asseyez-vous. Je ne vais pas tourner autour du pot : notre sponsor maillot ne renouvelle pas son contrat. Pour un club de National 3 comme le nôtre, c'est un coup dur. Il manque 80 000 € au budget de la saison prochaine. Je ne vous demande pas de jouer un match, je vous demande de m'en gagner un autre : trouver un nouveau partenaire et le faire signer. Dix-huit situations vous attendent, du premier coup de fil jusqu'à la signature. Chacun vote sur son téléphone, et c'est la majorité de l'équipe qui décide. Bonne réponse, ce sont des points. Rapidité, c'est un bonus. Bonnes réponses à la suite, c'est un bonus de série. Les mauvais choix peuvent vous coûter un carton rouge. Allez, au boulot !"
  },
  "fin": "Coup de sifflet final ! Retour au vestiaire pour le débrief avec votre formateur.",
  "etapes": [
@@ -198,29 +244,69 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "Le montant recherché, la durée du contrat, ce que le club peut offrir en échange et le profil de partenaire idéal.",
      "pts": 100,
-     "fb": "Objectif chiffré, durée, contreparties, cible : vous avez votre feuille de match."
+     "fb": "Objectif chiffré, durée, contreparties, cible : vous avez votre feuille de match.",
+     "rep": "Voilà qui me plaît. Avec ça, je peux défendre le plan devant le bureau du club."
     },
     {
      "t": "Le montant recherché, pour savoir combien demander.",
      "pts": 60,
-     "fb": "C'est le point de départ, mais sans contreparties ni cible, impossible de construire une offre."
+     "fb": "C'est le point de départ, mais sans contreparties ni cible, impossible de construire une offre.",
+     "rep": "D'accord pour le chiffre. Mais qu'est-ce qu'on met dans la balance en face ?"
     },
     {
      "t": "La liste des entreprises de la ville, pour commencer à appeler tout de suite.",
      "pts": 30,
-     "fb": "Vous courez avant de savoir où est le but. D'abord l'objectif, ensuite la liste."
+     "fb": "Vous courez avant de savoir où est le but. D'abord l'objectif, ensuite la liste.",
+     "rep": "Doucement. Appeler qui, pour leur dire quoi ? On n'a même pas encore d'offre."
     },
     {
      "t": "Le design du nouveau maillot, pour faire rêver les sponsors.",
      "pts": 0,
-     "fb": "Joli, mais ce n'est pas ce qui fait signer une entreprise."
+     "fb": "Joli, mais ce n'est pas ce qui fait signer une entreprise.",
+     "rep": "Le maillot ? On parle de 80 000 €, pas d'un concours de dessin."
     },
     {
      "t": "Rien de spécial : on verra bien ce que les entreprises sont prêtes à donner.",
      "pts": -20,
-     "fb": "Sans objectif, c'est le prospect qui fixe les règles. Et il fixera le prix le plus bas."
+     "fb": "Sans objectif, c'est le prospect qui fixe les règles. Et il fixera le prix le plus bas.",
+     "rep": "On verra bien ? C'est exactement comme ça qu'on a perdu notre dernier sponsor."
     }
-   ]
+   ],
+   "doc": {
+    "type": "tableau",
+    "label": "Le budget de la saison prochaine",
+    "titre": "Budget prévisionnel 2027-2028 · FC Horizon",
+    "entetes": [
+     "Poste",
+     "Montant"
+    ],
+    "lignes": [
+     [
+      "Subventions (ville, département, région)",
+      "185 000 €"
+     ],
+     [
+      "Licences et cotisations (480 licenciés)",
+      "96 000 €"
+     ],
+     [
+      "Billetterie et buvette",
+      "74 000 €"
+     ],
+     [
+      "Partenaires privés déjà signés",
+      "215 000 €"
+     ],
+     [
+      "Sponsor maillot (non renouvelé)",
+      "0 €"
+     ]
+    ],
+    "total": [
+     "Besoin de financement",
+     "– 80 000 €"
+    ]
+   }
   },
   {
    "lieu": "Bureau du directeur",
@@ -234,29 +320,69 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "De la visibilité (maillot, panneaux, réseaux sociaux), des invitations en loge, des actions avec les joueurs et l'accès au club des partenaires.",
      "pts": 100,
-     "fb": "Inventaire complet : visibilité, relations publiques, joueurs et réseau d'affaires."
+     "fb": "Inventaire complet : visibilité, relations publiques, joueurs et réseau d'affaires.",
+     "rep": "Parfait. On a plus à offrir qu'on ne le croit, il suffit de tout mettre sur la table."
     },
     {
      "t": "Le logo sur le maillot et sur les panneaux du stade.",
      "pts": 60,
-     "fb": "La base de la visibilité, mais vous oubliez tout ce qui crée de la relation."
+     "fb": "La base de la visibilité, mais vous oubliez tout ce qui crée de la relation.",
+     "rep": "Le logo, oui. Mais nos partenaires restent surtout pour les soirées et le réseau."
     },
     {
      "t": "Des places gratuites pour tous les salariés à chaque match.",
      "pts": 30,
-     "fb": "C'est une contrepartie, mais seule elle ne justifie pas un gros budget."
+     "fb": "C'est une contrepartie, mais seule elle ne justifie pas un gros budget.",
+     "rep": "Des places, on en donne déjà à tout le monde. Ça ne pèse pas 80 000 €."
     },
     {
      "t": "Un maillot dédicacé, et c'est déjà beaucoup.",
      "pts": 0,
-     "fb": "Un cadeau sympa, pas un partenariat."
+     "fb": "Un cadeau sympa, pas un partenariat.",
+     "rep": "Un maillot dédicacé… Il l'accrochera dans son bureau, et après ?"
     },
     {
      "t": "La garantie que le club gagnera le championnat.",
      "pts": -20,
-     "fb": "Ne jamais promettre ce qu'on ne maîtrise pas : le résultat sportif n'est pas une contrepartie."
+     "fb": "Ne jamais promettre ce qu'on ne maîtrise pas : le résultat sportif n'est pas une contrepartie.",
+     "rep": "Gagner le championnat ? Je n'oserais même pas le promettre au président."
     }
-   ]
+   ],
+   "doc": {
+    "type": "fiche",
+    "label": "L'inventaire du club",
+    "titre": "Ce que le FC Horizon a à offrir (National 3)",
+    "lignes": [
+     [
+      "Maillot équipe première",
+      "face avant, dos, manches, short"
+     ],
+     [
+      "Bord terrain",
+      "24 emplacements, dont 9 libres"
+     ],
+     [
+      "Matchs à domicile",
+      "13 par saison, 1 100 spectateurs en moyenne"
+     ],
+     [
+      "Réseaux sociaux",
+      "9 500 abonnés (Facebook, Instagram)"
+     ],
+     [
+      "École de foot",
+      "480 licenciés, environ 900 familles"
+     ],
+     [
+      "Salon VIP",
+      "40 places à chaque match"
+     ],
+     [
+      "Club des partenaires",
+      "4 soirées par saison, 60 entreprises"
+     ]
+    ]
+   }
   },
   {
    "lieu": "Salle tactique",
@@ -270,29 +396,71 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "Je liste les entreprises du territoire proches des valeurs du club, je vérifie leur santé et leurs besoins, puis je priorise les 10 meilleures.",
      "pts": 100,
-     "fb": "Ciblé, qualifié, priorisé : c'est un vrai plan de jeu."
+     "fb": "Ciblé, qualifié, priorisé : c'est un vrai plan de jeu.",
+     "rep": "Dix cibles qualifiées et priorisées. Je valide : on attaque par le haut de la liste."
     },
     {
      "t": "Je vise les entreprises qui sponsorisent déjà d'autres clubs ou événements sportifs de la région.",
      "pts": 60,
-     "fb": "Bonne piste, elles croient au sport. Mais sans analyser leurs besoins, vous jouez à l'aveugle."
+     "fb": "Bonne piste, elles croient au sport. Mais sans analyser leurs besoins, vous jouez à l'aveugle.",
+     "rep": "Bonne intuition. Mais regardez aussi ce dont ils ont besoin, pas seulement ce qu'ils financent."
     },
     {
      "t": "Je vise directement les grandes marques nationales : plus elles sont grosses, plus elles peuvent payer.",
      "pts": 30,
-     "fb": "Ça fait rêver, mais elles sont très sollicitées et loin du club. Peu de chances de réussite."
+     "fb": "Ça fait rêver, mais elles sont très sollicitées et loin du club. Peu de chances de réussite.",
+     "rep": "Les grandes marques reçoivent cinquante dossiers par semaine. On est trop petits pour elles."
     },
     {
      "t": "Je prends l'annuaire et j'appelle tout le monde par ordre alphabétique.",
      "pts": 0,
-     "fb": "Beaucoup d'énergie, aucune stratégie. C'est courir partout sans le ballon."
+     "fb": "Beaucoup d'énergie, aucune stratégie. C'est courir partout sans le ballon.",
+     "rep": "Par ordre alphabétique ? Le Garage Mercier attendra jusqu'au mois de juin."
     },
     {
      "t": "Je poste sur les réseaux : « Club cherche sponsor, contactez-nous ».",
      "pts": -20,
-     "fb": "On attend que le ballon arrive tout seul, et le club passe pour désespéré."
+     "fb": "On attend que le ballon arrive tout seul, et le club passe pour désespéré.",
+     "rep": "Un message pareil, et tout le département saura qu'on est aux abois."
     }
-   ]
+   ],
+   "doc": {
+    "type": "tableau",
+    "label": "Le fichier prospects",
+    "titre": "Fichier prospects · extrait",
+    "entetes": [
+     "Entreprise",
+     "Salariés",
+     "Ce qu'on sait"
+    ],
+    "lignes": [
+     [
+      "Garage Mercier",
+      "45",
+      "Ouvre une 2e concession, recrute"
+     ],
+     [
+      "Boulangerie Roux",
+      "12",
+      "Finance déjà le tournoi U11"
+     ],
+     [
+      "Transports Lebrun",
+      "80",
+      "Cherche des chauffeurs"
+     ],
+     [
+      "Banque locale",
+      "–",
+      "Budget décidé au siège régional"
+     ],
+     [
+      "Pizzeria du Stade",
+      "6",
+      "Fan du club, petit budget"
+     ]
+    ]
+   }
   },
   {
    "lieu": "Salle tactique",
@@ -306,29 +474,42 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "Je regarde leur site et leurs réseaux, leur actualité (nouvelle concession, recrutements), je trouve le nom du décideur et je prépare une accroche sur leurs besoins.",
      "pts": 100,
-     "fb": "Vous connaissez l'adversaire par cœur : l'accroche sera personnalisée."
+     "fb": "Vous connaissez l'adversaire par cœur : l'accroche sera personnalisée.",
+     "rep": "Excellent. Avec la concession et les recrutements, vous tenez votre accroche."
     },
     {
      "t": "Je cherche le nom et le numéro direct du patron.",
      "pts": 60,
-     "fb": "Indispensable, mais sans connaître son actualité, vous n'aurez rien d'intéressant à lui dire."
+     "fb": "Indispensable, mais sans connaître son actualité, vous n'aurez rien d'intéressant à lui dire.",
+     "rep": "Le numéro, c'est bien. Mais qu'est-ce que vous lui dites quand il décroche ?"
     },
     {
      "t": "Je regarde juste combien de salariés ils ont.",
      "pts": 30,
-     "fb": "Une info utile, mais bien trop maigre pour préparer un rendez-vous."
+     "fb": "Une info utile, mais bien trop maigre pour préparer un rendez-vous.",
+     "rep": "Quarante-cinq salariés… et ? C'est un peu court pour intéresser un patron."
     },
     {
      "t": "Rien : je préfère découvrir l'entreprise pendant l'appel.",
      "pts": 0,
-     "fb": "Improviser face à un décideur, c'est entrer sur le terrain sans échauffement."
+     "fb": "Improviser face à un décideur, c'est entrer sur le terrain sans échauffement.",
+     "rep": "Découvrir pendant l'appel ? Il vous aura raccroché au nez avant."
     },
     {
      "t": "J'appelle un salarié que je connais pour savoir ce que le patron pense des clubs de foot, et je le cite pendant l'appel.",
      "pts": -20,
-     "fb": "Utiliser des confidences d'un salarié peut le mettre en difficulté et vous décrédibiliser."
+     "fb": "Utiliser des confidences d'un salarié peut le mettre en difficulté et vous décrédibiliser.",
+     "rep": "Mêler un salarié à ça ? S'il l'apprend, c'est lui qui en fera les frais."
     }
-   ]
+   ],
+   "doc": {
+    "type": "article",
+    "label": "Trouvé dans la presse locale",
+    "source": "Le Courrier du Val",
+    "date": "Mardi 3 novembre",
+    "titre": "Le Garage Mercier ouvre une deuxième concession",
+    "corps": "Après trois ans de travaux, Philippe Mercier inaugure son nouveau site dans la zone d'activité des Prés. L'entreprise familiale emploie 45 personnes et cherche encore six mécaniciens.\n« Le plus dur aujourd'hui, ce n'est pas de vendre des voitures, c'est de trouver des jeunes motivés », confie le gérant, passionné de football."
+   }
   },
   {
    "lieu": "Le standard",
@@ -342,29 +523,70 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "Appel préparé : je me présente, je parle de leur nouvelle concession, j'explique en une phrase ce que le club peut leur apporter et je demande un rendez-vous de 20 minutes.",
      "pts": 100,
-     "fb": "Accroche personnalisée et objectif clair : obtenir le rendez-vous, pas vendre au téléphone."
+     "fb": "Accroche personnalisée et objectif clair : obtenir le rendez-vous, pas vendre au téléphone.",
+     "rep": "Bien vu. Une accroche sur sa concession, un seul objectif : le rendez-vous. Lance l'appel."
     },
     {
      "t": "Un mail personnalisé avec la plaquette du club, puis une relance par téléphone deux jours après.",
      "pts": 60,
-     "fb": "Propre et pro. Mais le mail seul se perd souvent : c'est la relance qui fait la différence."
+     "fb": "Propre et pro. Mais le mail seul se perd souvent : c'est la relance qui fait la différence.",
+     "rep": "Solide. Mais n'oublie pas la relance : c'est elle qui marque."
     },
     {
      "t": "J'appelle et je donne tout de suite les tarifs des packs sponsoring pour gagner du temps.",
      "pts": 30,
-     "fb": "Parler prix avant d'avoir créé l'envie, c'est frapper au but depuis le rond central."
+     "fb": "Parler prix avant d'avoir créé l'envie, c'est frapper au but depuis le rond central.",
+     "rep": "Les tarifs d'entrée ? Tu viens de lui donner une raison de dire non."
     },
     {
      "t": "J'envoie le même mail type à 200 entreprises, tout le monde en copie.",
      "pts": 0,
-     "fb": "Impersonnel, et les adresses de tout le monde sont exposées. Direction la corbeille."
+     "fb": "Impersonnel, et les adresses de tout le monde sont exposées. Direction la corbeille.",
+     "rep": "Deux cents adresses en copie visible ? Tu viens d'offrir notre fichier à tout le monde."
     },
     {
      "t": "Je débarque au garage sans prévenir, le samedi en plein rush.",
      "pts": -20,
-     "fb": "Mauvais timing, aucun rendez-vous : vous dérangez au lieu d'intéresser."
+     "fb": "Mauvais timing, aucun rendez-vous : vous dérangez au lieu d'intéresser.",
+     "rep": "Un samedi de rush ? Il t'aurait reçu entre deux clients mécontents."
     }
-   ]
+   ],
+   "doc": {
+    "type": "fiche",
+    "label": "La fiche prospect",
+    "titre": "Fiche prospect · Garage Mercier",
+    "lignes": [
+     [
+      "Activité",
+      "Concession automobile, 2 sites"
+     ],
+     [
+      "Effectif",
+      "45 salariés"
+     ],
+     [
+      "Décideur",
+      "Philippe Mercier, gérant"
+     ],
+     [
+      "Associé",
+      "Gérard Lefèvre, gère les finances"
+     ],
+     [
+      "Accueil",
+      "Nadia, au standard"
+     ],
+     [
+      "Actualité",
+      "2e concession ouverte, 6 postes de mécanicien à pourvoir"
+     ],
+     [
+      "Historique",
+      "Aucun contact avec le club"
+     ]
+    ]
+   },
+   "sfx": "clavier"
   },
   {
    "lieu": "Le standard",
@@ -378,29 +600,35 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "Je me présente poliment, j'explique en une phrase que c'est un projet de partenariat lié à la nouvelle concession, et je demande quand je peux le joindre. Je note son prénom.",
      "pts": 100,
-     "fb": "Courtois, clair, et vous repartez avec un créneau et une alliée."
+     "fb": "Courtois, clair, et vous repartez avec un créneau et une alliée.",
+     "rep": "Très bien, je lui transmets. Rappelez-le demain à 9 h, il sera à son bureau."
     },
     {
      "t": "Je demande l'adresse mail de M. Mercier pour lui écrire directement.",
      "pts": 60,
-     "fb": "Ça peut marcher, mais vous laissez passer l'occasion de fixer un créneau d'appel."
+     "fb": "Ça peut marcher, mais vous laissez passer l'occasion de fixer un créneau d'appel.",
+     "rep": "Je peux vous donner l'adresse générale. Il la regarde… quand il a le temps."
     },
     {
      "t": "« C'est personnel. » pour qu'elle me le passe plus vite.",
      "pts": 30,
-     "fb": "Petit mensonge, gros risque : quand il découvrira le vrai sujet, la confiance est entamée."
+     "fb": "Petit mensonge, gros risque : quand il découvrira le vrai sujet, la confiance est entamée.",
+     "rep": "Personnel ? Bon… je lui dirai. Il n'aime pas trop les surprises, vous savez."
     },
     {
      "t": "Je raccroche et je rappellerai un jour, peut-être.",
      "pts": 0,
-     "fb": "Sans date de rappel, le prospect sort de votre radar."
+     "fb": "Sans date de rappel, le prospect sort de votre radar.",
+     "rep": "Très bien. Au revoir."
     },
     {
      "t": "J'insiste lourdement : « Passez-le-moi, c'est urgent, je suis joueur pro ! »",
      "pts": -20,
-     "fb": "Arrogance au standard = fiche barrée. Elle en parlera à son patron."
+     "fb": "Arrogance au standard = fiche barrée. Elle en parlera à son patron.",
+     "rep": "On ne me parle pas sur ce ton. Je note votre nom, soyez-en sûr."
     }
-   ]
+   ],
+   "sfx": "appel"
   },
   {
    "lieu": "Le standard",
@@ -414,29 +642,35 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "« Avec plaisir. Pour vous envoyer quelque chose d'adapté, j'ai besoin de mieux connaître vos projets : 20 minutes jeudi ou vendredi, qu'est-ce qui vous arrange ? »",
      "pts": 100,
-     "fb": "Vous transformez l'objection en rendez-vous, avec une alternative de dates."
+     "fb": "Vous transformez l'objection en rendez-vous, avec une alternative de dates.",
+     "rep": "Bon… Jeudi 14 h, alors. Vous avez vingt minutes, pas une de plus."
     },
     {
      "t": "« Bien sûr, je vous l'envoie et je vous rappelle mardi pour en parler. »",
      "pts": 60,
-     "fb": "Correct : vous gardez la main avec un rappel daté. Le rendez-vous aurait été mieux."
+     "fb": "Correct : vous gardez la main avec un rappel daté. Le rendez-vous aurait été mieux.",
+     "rep": "Mardi, ça marche. Je regarderai votre plaquette d'ici là… normalement."
     },
     {
      "t": "« D'accord, je vous envoie ça. Bonne journée ! »",
      "pts": 30,
-     "fb": "La plaquette finira dans les mails non lus. Aucune suite prévue."
+     "fb": "La plaquette finira dans les mails non lus. Aucune suite prévue.",
+     "rep": "Parfait, bonne journée."
     },
     {
      "t": "Je lui lis toute la plaquette au téléphone pendant dix minutes.",
      "pts": 0,
-     "fb": "Il voulait raccourcir l'appel, vous l'allongez. Il ne décrochera plus."
+     "fb": "Il voulait raccourcir l'appel, vous l'allongez. Il ne décrochera plus.",
+     "rep": "Excusez-moi, j'ai un client qui m'attend. Au revoir."
     },
     {
      "t": "« Si vous ne prenez pas le temps de m'écouter, tant pis pour vous. »",
      "pts": -20,
-     "fb": "Carton rouge : le prospect ne vous rappellera jamais."
+     "fb": "Carton rouge : le prospect ne vous rappellera jamais.",
+     "rep": "Pardon ? Eh bien tant pis pour moi, oui. Au revoir."
     }
-   ]
+   ],
+   "sfx": "appel"
   },
   {
    "lieu": "Le standard",
@@ -450,29 +684,41 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "J'envoie un mail de remerciement qui confirme la date, l'heure, le lieu, la durée et l'objet du rendez-vous, et je le mets dans mon agenda.",
      "pts": 100,
-     "fb": "Pro et rassurant : le prospect sait exactement à quoi s'attendre."
+     "fb": "Pro et rassurant : le prospect sait exactement à quoi s'attendre.",
+     "rep": "Nickel. Il a reçu ton mail, il sait que tu es sérieux. Et toi, tu n'oublieras rien."
     },
     {
      "t": "Je note le rendez-vous dans mon agenda.",
      "pts": 60,
-     "fb": "Vous ne l'oublierez pas, mais lui peut-être. Un mail de confirmation sécurise tout."
+     "fb": "Vous ne l'oublierez pas, mais lui peut-être. Un mail de confirmation sécurise tout.",
+     "rep": "Ton agenda est à jour. Le sien, on n'en sait rien."
     },
     {
      "t": "J'en parle à mes coéquipiers à l'entraînement.",
      "pts": 30,
-     "fb": "Partager, c'est bien. Mais rien n'est sécurisé auprès du prospect."
+     "fb": "Partager, c'est bien. Mais rien n'est sécurisé auprès du prospect.",
+     "rep": "Les copains sont contents pour toi. M. Mercier, lui, n'a rien reçu."
     },
     {
      "t": "Rien : il a dit oui, c'est bon.",
      "pts": 0,
-     "fb": "Un rendez-vous non confirmé est un rendez-vous fragile."
+     "fb": "Un rendez-vous non confirmé est un rendez-vous fragile.",
+     "rep": "Il a dit oui au téléphone, entre deux clients. Tu paries qu'il s'en souvient ?"
     },
     {
      "t": "J'annonce sur les réseaux que le Garage Mercier va devenir notre sponsor.",
      "pts": -20,
-     "fb": "Annoncer avant même le rendez-vous : le prospect peut tout annuler."
+     "fb": "Annoncer avant même le rendez-vous : le prospect peut tout annuler.",
+     "rep": "Le directeur vient de m'appeler, furieux : M. Mercier a vu la publication."
     }
-   ]
+   ],
+   "doc": {
+    "type": "sms",
+    "label": "Un message vient d'arriver",
+    "de": "Le directeur",
+    "heure": "11:42",
+    "texte": "Alors, ça a donné quoi avec Mercier ? Tiens-moi au courant."
+   }
   },
   {
    "lieu": "En route vers le garage",
@@ -486,29 +732,43 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "Un dossier personnalisé au nom du garage : chiffres clés du club, deux ou trois propositions de packs, des exemples d'actions avec les joueurs et ma liste de questions.",
      "pts": 100,
-     "fb": "Le sac est prêt : rien ne peut vous surprendre."
+     "fb": "Le sac est prêt : rien ne peut vous surprendre.",
+     "rep": "Là, tu es prêt. Il va sentir que tu as pensé à lui avant de venir."
     },
     {
      "t": "La plaquette générale du club, la même pour toutes les entreprises.",
      "pts": 60,
-     "fb": "Ça présente le club, mais ça ne parle pas du garage."
+     "fb": "Ça présente le club, mais ça ne parle pas du garage.",
+     "rep": "Ça présente bien le club. Mais où est le garage, dans ton dossier ?"
     },
     {
      "t": "Juste mon téléphone, tout est dans ma tête.",
      "pts": 30,
-     "fb": "Risqué : sans support, vos chiffres manqueront de crédibilité."
+     "fb": "Risqué : sans support, vos chiffres manqueront de crédibilité.",
+     "rep": "Tout dans la tête… Et les chiffres, tu les connais par cœur ?"
     },
     {
      "t": "Un contrat déjà rempli à 15 000 €, à faire signer en arrivant.",
      "pts": 0,
-     "fb": "Trop tôt : vous n'avez même pas encore écouté ses besoins."
+     "fb": "Trop tôt : vous n'avez même pas encore écouté ses besoins.",
+     "rep": "Un contrat déjà rempli ? Il va se sentir piégé dès la première minute."
     },
     {
      "t": "Rien, je verrai sur place.",
      "pts": -20,
-     "fb": "Venir les mains vides chez un décideur, c'est perdre avant le coup d'envoi."
+     "fb": "Venir les mains vides chez un décideur, c'est perdre avant le coup d'envoi.",
+     "rep": "Les mains vides ? Fais demi-tour, on reporte le rendez-vous."
     }
-   ]
+   ],
+   "doc": {
+    "type": "mail",
+    "label": "Dans votre boîte mail",
+    "de": "Philippe Mercier",
+    "a": "Vous",
+    "date": "Mercredi, 9:12",
+    "objet": "Rendez-vous de jeudi",
+    "corps": "Bonjour,\nC'est noté pour jeudi 14 h au showroom. Prévoyez 45 minutes maximum, j'ai un client à 15 h.\nCordialement,\nP. Mercier\nGarage Mercier · Concession des Prés"
+   }
   },
   {
    "lieu": "En route vers le garage",
@@ -522,29 +782,35 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "J'arrive 10 minutes en avance, tenue soignée aux couleurs du club, téléphone en silencieux, et je relis mes notes sur M. Mercier.",
      "pts": 100,
-     "fb": "Préparé comme avant une finale : rien n'est laissé au hasard."
+     "fb": "Préparé comme avant une finale : rien n'est laissé au hasard.",
+     "rep": "Dix minutes d'avance, tenue impeccable : tu entres sur le terrain dans les meilleures conditions."
     },
     {
      "t": "J'arrive pile à l'heure, en tenue officielle du club.",
      "pts": 60,
-     "fb": "Pas mal, mais pile à l'heure veut dire aucune marge en cas d'imprévu."
+     "fb": "Pas mal, mais pile à l'heure veut dire aucune marge en cas d'imprévu.",
+     "rep": "Pile à l'heure… Tant qu'il n'y a pas de bouchon, ça passe."
     },
     {
      "t": "J'arrive 5 minutes en retard en prévenant par SMS.",
      "pts": 30,
-     "fb": "Prévenir, c'est bien. Être en retard au premier rendez-vous, c'est un carton jaune."
+     "fb": "Prévenir, c'est bien. Être en retard au premier rendez-vous, c'est un carton jaune.",
+     "rep": "Il a lu ton SMS. Il t'attend à l'accueil, montre en main."
     },
     {
      "t": "J'y vais en survêtement d'entraînement : il faut montrer que je suis un vrai joueur.",
      "pts": 0,
-     "fb": "C'est un rendez-vous d'affaires : la tenue doit montrer le sérieux du club."
+     "fb": "C'est un rendez-vous d'affaires : la tenue doit montrer le sérieux du club.",
+     "rep": "Le survêtement ? Il va croire que tu viens pour une vidange."
     },
     {
      "t": "J'y vais avec six coéquipiers pour impressionner.",
      "pts": -20,
-     "fb": "Vous débarquez en commando, le prospect se sent piégé. Un ou deux interlocuteurs suffisent."
+     "fb": "Vous débarquez en commando, le prospect se sent piégé. Un ou deux interlocuteurs suffisent.",
+     "rep": "À sept au rendez-vous ? Il va croire à un contrôle fiscal."
     }
-   ]
+   ],
+   "repPerso": "coach"
   },
   {
    "lieu": "Showroom du Garage Mercier",
@@ -558,29 +824,35 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "Poignée de main franche, regard, sourire : « Bonjour M. Mercier, je suis joueur et ambassadeur du club, merci de me recevoir. J'ai vu votre nouvelle concession : je pense qu'on peut vous aider à vous faire connaître et à recruter. »",
      "pts": 100,
-     "fb": "Nom, rôle, remerciement, lien avec SON entreprise : présentation complète."
+     "fb": "Nom, rôle, remerciement, lien avec SON entreprise : présentation complète.",
+     "rep": "Ah, vous avez vu la nouvelle concession ? Venez, je vais vous montrer ça."
     },
     {
      "t": "« Bonjour M. Mercier, merci de me recevoir. Je suis joueur au club et je viens vous présenter notre offre de partenariat. »",
      "pts": 60,
-     "fb": "Poli et clair. Il manque l'accroche sur son entreprise pour capter son attention."
+     "fb": "Poli et clair. Il manque l'accroche sur son entreprise pour capter son attention.",
+     "rep": "Merci d'être venu. Bon, allons dans mon bureau."
     },
     {
      "t": "Je raconte mon parcours de joueur pendant cinq minutes pour créer du lien.",
      "pts": 30,
-     "fb": "Créer du lien, oui. Mais cinq minutes sur vous, ce sont cinq minutes où il ne parle pas de lui."
+     "fb": "Créer du lien, oui. Mais cinq minutes sur vous, ce sont cinq minutes où il ne parle pas de lui.",
+     "rep": "Très intéressant… Bon, on en vient au fait ?"
     },
     {
      "t": "« Salut ! Le club a besoin d'argent, vous pouvez nous aider ? »",
      "pts": 0,
-     "fb": "Tutoiement et demande d'aide : vous venez quémander, pas proposer un partenariat."
+     "fb": "Tutoiement et demande d'aide : vous venez quémander, pas proposer un partenariat.",
+     "rep": "« Salut » ? On se connaît ? Bon. Je vous écoute, mais faites vite."
     },
     {
      "t": "Je finis mon message sur mon téléphone avant de lever la tête.",
      "pts": -20,
-     "fb": "Zéro engagement : le match est perdu avant le coup d'envoi."
+     "fb": "Zéro engagement : le match est perdu avant le coup d'envoi.",
+     "rep": "Je vois que vous êtes occupé. Moi aussi, d'ailleurs."
     }
-   ]
+   ],
+   "sfx": "porte"
   },
   {
    "lieu": "Showroom du Garage Mercier",
@@ -594,29 +866,42 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "Je souris : « On a pris une leçon, c'est vrai. On a besoin de partenaires solides pour rebondir. D'ailleurs, ce showroom est superbe, il a ouvert quand ? »",
      "pts": 100,
-     "fb": "Humour, humilité, et vous lui donnez la parole sur son sujet préféré : son entreprise."
+     "fb": "Humour, humilité, et vous lui donnez la parole sur son sujet préféré : son entreprise.",
+     "rep": "En septembre ! Trois ans de travaux, je ne vous raconte pas. Venez, par ici."
     },
     {
      "t": "« Oui, c'était un match difficile. » et je n'en dis pas plus.",
      "pts": 60,
-     "fb": "Correct, mais vous ne profitez pas du moment pour créer du lien."
+     "fb": "Correct, mais vous ne profitez pas du moment pour créer du lien.",
+     "rep": "Hum. Bon, par ici."
     },
     {
      "t": "Je lui explique en détail pourquoi l'arbitre nous a volés.",
      "pts": 30,
-     "fb": "Se plaindre de l'arbitre devant un futur partenaire, ça renvoie une image négative."
+     "fb": "Se plaindre de l'arbitre devant un futur partenaire, ça renvoie une image négative.",
+     "rep": "L'arbitre, l'arbitre… Moi, j'ai surtout vu une défense en vacances."
     },
     {
      "t": "Je ne réponds pas et je change de sujet.",
      "pts": 0,
-     "fb": "Froid et distant : la relation démarre mal."
+     "fb": "Froid et distant : la relation démarre mal.",
+     "rep": "…Bien. Par ici."
     },
     {
      "t": "« Vous y connaissez quelque chose, au foot ? »",
      "pts": -20,
-     "fb": "Vexer le prospect pour une blague : carton rouge direct."
+     "fb": "Vexer le prospect pour une blague : carton rouge direct.",
+     "rep": "Pardon ? J'ai joué quinze ans en district, figurez-vous."
     }
-   ]
+   ],
+   "doc": {
+    "type": "article",
+    "label": "Les résultats du week-end",
+    "source": "Le Courrier du Val · Sports",
+    "date": "Lundi",
+    "titre": "National 3 : le FC Horizon sombre face à Ventoux (0-4)",
+    "corps": "Soirée à oublier pour les Verts, dépassés dès la première demi-heure. Le club recule à la 9e place du classement."
+   }
   },
   {
    "lieu": "Salle de réunion",
@@ -630,27 +915,32 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "Je pose des questions ouvertes (« Quels sont vos projets cette année ? Qui voulez-vous toucher ? Qu'attendez-vous d'un partenariat ? »), j'écoute, je prends des notes et je reformule.",
      "pts": 100,
-     "fb": "Questions ouvertes, écoute, reformulation : vous savez maintenant quoi lui proposer."
+     "fb": "Questions ouvertes, écoute, reformulation : vous savez maintenant quoi lui proposer.",
+     "rep": "Mon vrai problème, c'est de recruter. Six mécaniciens à trouver avant l'été."
     },
     {
      "t": "Je lui demande directement quel budget il peut consacrer au sponsoring.",
      "pts": 60,
-     "fb": "Une info utile, mais trop tôt : d'abord ses objectifs, ensuite le budget."
+     "fb": "Une info utile, mais trop tôt : d'abord ses objectifs, ensuite le budget.",
+     "rep": "Mon budget ? Vous allez vite en besogne. Dites-moi d'abord ce que vous proposez."
     },
     {
      "t": "Je pose des questions fermées : « Vous aimez le foot ? Vous voulez plus de clients ? »",
      "pts": 30,
-     "fb": "Les questions fermées donnent des oui et des non, pas des informations."
+     "fb": "Les questions fermées donnent des oui et des non, pas des informations.",
+     "rep": "Oui… oui… non. Vous voulez savoir autre chose ?"
     },
     {
      "t": "Je saute cette étape et je présente directement nos packs.",
      "pts": 0,
-     "fb": "Vous vendez sans savoir ce qu'il veut : c'est tirer au hasard."
+     "fb": "Vous vendez sans savoir ce qu'il veut : c'est tirer au hasard.",
+     "rep": "Bronze, Argent, Or… Vous ne m'avez même pas demandé ce que je cherchais."
     },
     {
      "t": "Je lui coupe la parole dès qu'il commence à parler de son entreprise.",
      "pts": -20,
-     "fb": "Ne pas écouter le prospect, c'est le perdre."
+     "fb": "Ne pas écouter le prospect, c'est le perdre.",
+     "rep": "Je disais donc… Non, laissez tomber."
     }
    ]
   },
@@ -666,27 +956,32 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "Je reprends ses besoins (faire connaître la nouvelle concession, recruter des mécaniciens) et je montre ce que le club apporte, chiffres à l'appui : affluence, abonnés sur les réseaux, journée de recrutement avec les joueurs au garage.",
      "pts": 100,
-     "fb": "Besoin, solution, preuve : vous parlez de son business, pas du vôtre."
+     "fb": "Besoin, solution, preuve : vous parlez de son business, pas du vôtre.",
+     "rep": "Une journée recrutement avec les joueurs… Ça, personne ne me l'avait jamais proposé."
     },
     {
      "t": "Je présente nos trois packs (Bronze, Argent, Or) et toutes leurs contreparties en détail.",
      "pts": 60,
-     "fb": "Structuré, mais centré sur votre catalogue. Reliez d'abord chaque contrepartie à son besoin."
+     "fb": "Structuré, mais centré sur votre catalogue. Reliez d'abord chaque contrepartie à son besoin.",
+     "rep": "Trois formules, d'accord. Mais laquelle me sert vraiment ?"
     },
     {
      "t": "Je raconte l'histoire du club, ses titres et ses valeurs.",
      "pts": 30,
-     "fb": "Ça crée de l'émotion, mais ça ne répond pas à sa question : qu'est-ce que j'y gagne ?"
+     "fb": "Ça crée de l'émotion, mais ça ne répond pas à sa question : qu'est-ce que j'y gagne ?",
+     "rep": "Belle histoire. Mais moi, j'ai une concession à faire tourner."
     },
     {
      "t": "J'explique que sans sponsor, le club risque de descendre.",
      "pts": 0,
-     "fb": "Argument de pitié : un sponsor investit dans un projet qui gagne, pas dans un problème."
+     "fb": "Argument de pitié : un sponsor investit dans un projet qui gagne, pas dans un problème.",
+     "rep": "Je ne suis pas une œuvre de charité. Je cherche un partenaire qui gagne."
     },
     {
      "t": "Je lui dis que son concurrent est déjà intéressé, même si c'est faux.",
      "pts": -20,
-     "fb": "Le bluff détruit la confiance pour toujours s'il le découvre. Jamais de faux arguments."
+     "fb": "Le bluff détruit la confiance pour toujours s'il le découvre. Jamais de faux arguments.",
+     "rep": "Ah bon, mon concurrent est intéressé ? Je l'appelle ce soir, on joue au golf ensemble."
     }
    ]
   },
@@ -697,34 +992,74 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
    "titre": "L'objection prix",
    "situation": "Il pose votre proposition sur son bureau : « C'est intéressant. Mais 15 000 € la saison, c'est trop cher pour nous. »",
    "question": "Comment répondez-vous à cette objection ?",
-   "coach": "Une objection n'est pas un refus, c'est une demande d'information. On reformule, on questionne, puis on propose une alternative. On ne cède rien sans contrepartie.",
+   "coach": "Une objection n'est pas un refus, c'est une demande d'information. On reformule, on questionne, puis on propose une alternative. On ne cède rien sans contrepartie. Argument utile : pour l'entreprise, le parrainage est une dépense de communication, déductible de son résultat.",
    "choix": [
     {
      "t": "« Je comprends. Quel budget aviez-vous en tête ? » Puis je propose une formule adaptée (moins de visibilité, ou un paiement en deux fois) sans brader la valeur.",
      "pts": 100,
-     "fb": "Écouter, questionner, adapter : on ajuste le contenu, pas seulement le prix."
+     "fb": "Écouter, questionner, adapter : on ajuste le contenu, pas seulement le prix.",
+     "rep": "Je pensais plutôt à 8 000 €… Mais un paiement en deux fois, ça m'arrangerait."
     },
     {
      "t": "Je rappelle tous les avantages du pack pour justifier le prix.",
      "pts": 60,
-     "fb": "Défendre la valeur, c'est bien. Mais sans écouter son budget, vous risquez de le perdre."
+     "fb": "Défendre la valeur, c'est bien. Mais sans écouter son budget, vous risquez de le perdre.",
+     "rep": "Je les ai lus, vos avantages. Le problème, c'est la ligne du bas."
     },
     {
      "t": "Je propose tout de suite 30 % de remise.",
      "pts": 30,
-     "fb": "Vous lâchez du terrain sans rien obtenir en échange, et votre prix de départ paraît gonflé."
+     "fb": "Vous lâchez du terrain sans rien obtenir en échange, et votre prix de départ paraît gonflé.",
+     "rep": "30 % d'un coup ? Alors votre prix de départ, il était gonflé de combien ?"
     },
     {
      "t": "Je réponds qu'il n'y a rien à négocier : c'est le tarif.",
      "pts": 0,
-     "fb": "Trop rigide : la négociation fait partie du jeu. Vous laissez filer le partenaire."
+     "fb": "Trop rigide : la négociation fait partie du jeu. Vous laissez filer le partenaire.",
+     "rep": "Dans ce cas, on va en rester là."
     },
     {
      "t": "Je me vexe : « Si vous ne croyez pas au club, tant pis pour vous. »",
      "pts": -20,
-     "fb": "Carton rouge : une objection n'est jamais une attaque personnelle."
+     "fb": "Carton rouge : une objection n'est jamais une attaque personnelle.",
+     "rep": "Je n'ai jamais dit ça. Mais maintenant, je commence à le penser."
     }
-   ]
+   ],
+   "doc": {
+    "type": "tableau",
+    "label": "Votre proposition",
+    "titre": "Proposition de partenariat · Garage Mercier",
+    "entetes": [
+     "Contrepartie",
+     "Montant HT"
+    ],
+    "lignes": [
+     [
+      "Logo face avant du maillot, équipe première",
+      "9 000 €"
+     ],
+     [
+      "2 panneaux bord terrain (6 m)",
+      "2 400 €"
+     ],
+     [
+      "Journée recrutement avec les joueurs",
+      "1 500 €"
+     ],
+     [
+      "Loge VIP : 4 places × 13 matchs",
+      "2 100 €"
+     ],
+     [
+      "10 publications sur les réseaux du club",
+      "offert"
+     ]
+    ],
+    "total": [
+     "Total saison",
+     "15 000 € HT"
+    ]
+   }
   },
   {
    "lieu": "Bureau de M. Mercier",
@@ -738,27 +1073,32 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "« Bien sûr. Y a-t-il un point qui vous fait hésiter ? » Puis je propose de revenir présenter le projet à son associé, avec une date précise.",
      "pts": 100,
-     "fb": "Vous identifiez le frein et vous gardez la main avec une prochaine étape datée."
+     "fb": "Vous identifiez le frein et vous gardez la main avec une prochaine étape datée.",
+     "rep": "Pour être franc, c'est mon associé qui tient les comptes. Venez lui présenter ça mardi."
     },
     {
      "t": "« Très bien, je vous rappelle la semaine prochaine. »",
      "pts": 60,
-     "fb": "Vous gardez le contact, mais sans connaître le frein ni impliquer l'associé."
+     "fb": "Vous gardez le contact, mais sans connaître le frein ni impliquer l'associé.",
+     "rep": "Oui, rappelez-moi. Enfin, si j'ai une réponse d'ici là."
     },
     {
      "t": "« Prenez tout votre temps, revenez vers moi quand vous voulez. »",
      "pts": 30,
-     "fb": "Trop passif : sans date, le dossier risque de dormir dans un tiroir."
+     "fb": "Trop passif : sans date, le dossier risque de dormir dans un tiroir.",
+     "rep": "C'est ça, je vous fais signe."
     },
     {
      "t": "« Il faut signer aujourd'hui, sinon l'offre n'est plus valable. »",
      "pts": 0,
-     "fb": "La fausse urgence met la pression et abîme la relation."
+     "fb": "La fausse urgence met la pression et abîme la relation.",
+     "rep": "Aujourd'hui ? Alors aujourd'hui, ce sera non."
     },
     {
      "t": "Je soupire et je range mes affaires sans rien dire.",
      "pts": -20,
-     "fb": "Vous montrez votre agacement : c'est le meilleur moyen de tout perdre."
+     "fb": "Vous montrez votre agacement : c'est le meilleur moyen de tout perdre.",
+     "rep": "Un souci ? … Non ? Bon. Au revoir."
     }
    ]
   },
@@ -774,29 +1114,51 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "Je récapitule l'accord à voix haute, je présente le contrat écrit avec contreparties, montants et dates, je le fais relire, puis on signe ensemble devant le directeur.",
      "pts": 100,
-     "fb": "Récap, écrit, relecture, signature : un contrat solide comme une défense à cinq."
+     "fb": "Récap, écrit, relecture, signature : un contrat solide comme une défense à cinq.",
+     "rep": "Tout est clair, tout est écrit. Passez-moi le stylo."
     },
     {
      "t": "Je lui fais signer le contrat type du club tout de suite.",
      "pts": 60,
-     "fb": "Efficace, mais sans récapitulatif ni relecture, les malentendus arrivent vite."
+     "fb": "Efficace, mais sans récapitulatif ni relecture, les malentendus arrivent vite.",
+     "rep": "Euh… je peux le relire avant ? Il y a quatre pages, quand même."
     },
     {
      "t": "Je lui dis que je reviens vers lui « un de ces jours » avec un contrat.",
      "pts": 30,
-     "fb": "Le prospect est chaud maintenant : chaque jour d'attente refroidit l'accord."
+     "fb": "Le prospect est chaud maintenant : chaque jour d'attente refroidit l'accord.",
+     "rep": "Un de ces jours ? Mon associé voulait signer ce soir."
     },
     {
      "t": "On se tape dans la main et on s'arrange à l'oral.",
      "pts": 0,
-     "fb": "Un accord oral s'oublie et se conteste. Sans contrat, pas de partenariat."
+     "fb": "Un accord oral s'oublie et se conteste. Sans contrat, pas de partenariat.",
+     "rep": "À l'oral ? Je signe des bons de commande toute la journée, vous savez."
     },
     {
      "t": "J'annonce « Nouveau sponsor ! » sur les réseaux avant qu'il ait signé.",
      "pts": -20,
-     "fb": "C'est fêter un but que l'arbitre peut encore refuser."
+     "fb": "C'est fêter un but que l'arbitre peut encore refuser.",
+     "rep": "Mon associé vient de me montrer votre publication. On n'a encore rien signé !"
     }
-   ]
+   ],
+   "doc": {
+    "type": "contrat",
+    "label": "Le contrat préparé par le club",
+    "titre": "Contrat de parrainage sportif",
+    "clauses": [
+     "Entre le FC Horizon, association loi 1901, et la SARL Garage Mercier.",
+     "Durée : une saison, du 1er juillet 2027 au 30 juin 2028, renouvelable.",
+     "Contreparties : logo au dos du maillot de l'équipe première, 2 panneaux bord terrain, une journée recrutement avec les joueurs, 4 invitations par match à domicile.",
+     "Montant : 10 000 € HT, payable en deux fois (septembre et janvier), sur facture du club.",
+     "Résiliation : en cas de manquement d'une partie, après une mise en demeure restée sans effet pendant 30 jours."
+    ],
+    "signataires": [
+     "Pour le FC Horizon",
+     "Pour le Garage Mercier"
+    ]
+   },
+   "sfx": "stylo"
   },
   {
    "lieu": "Salon VIP du stade",
@@ -810,31 +1172,52 @@ pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
     {
      "t": "Je réalise toutes les contreparties prévues, je l'invite aux matchs, je lui envoie des photos et un bilan chiffré à mi-saison, et je prépare le renouvellement trois mois avant la fin.",
      "pts": 100,
-     "fb": "Suivi, preuves, relation : il aura envie de rester dans l'équipe."
+     "fb": "Suivi, preuves, relation : il aura envie de rester dans l'équipe.",
+     "rep": "Voilà comment on garde un partenaire dix ans. Il renouvellera, j'en suis sûr."
     },
     {
      "t": "Je l'invite à un match en fin de saison pour le remercier.",
      "pts": 60,
-     "fb": "Joli geste, mais une seule fois, c'est trop peu pour fidéliser."
+     "fb": "Joli geste, mais une seule fois, c'est trop peu pour fidéliser.",
+     "rep": "Un match en fin de saison, c'est bien. Mais d'ici là, il nous aura oubliés."
     },
     {
      "t": "Je l'appelle seulement s'il y a un problème.",
      "pts": 30,
-     "fb": "Sans nouvelles positives, il oubliera vite pourquoi il a signé."
+     "fb": "Sans nouvelles positives, il oubliera vite pourquoi il a signé.",
+     "rep": "Ne l'appeler qu'en cas de pépin ? Il va associer le club à ses problèmes."
     },
     {
      "t": "Je ne le recontacte qu'au moment de renouveler le contrat.",
      "pts": 0,
-     "fb": "Il se sentira utilisé : le renouvellement sera difficile."
+     "fb": "Il se sentira utilisé : le renouvellement sera difficile.",
+     "rep": "Il comprendra vite qu'il n'est qu'un chéquier pour nous."
     },
     {
      "t": "J'oublie les actions joueurs promises : il ne s'en rendra pas compte.",
      "pts": -20,
-     "fb": "Ne pas tenir ses engagements, c'est rompre le contrat et la confiance."
+     "fb": "Ne pas tenir ses engagements, c'est rompre le contrat et la confiance.",
+     "rep": "Il vient de m'appeler : pas de journée recrutement, pas de renouvellement."
     }
-   ]
+   ],
+   "doc": {
+    "type": "sms",
+    "label": "Un message du trésorier",
+    "de": "Le trésorier du club",
+    "heure": "18:05",
+    "texte": "Pour info, Optique Vasseur n'a pas renouvelé l'an dernier. Leur motif : « On ne vous a pas vus de la saison. » On évite de refaire la même ?"
+   }
   }
- ]
+ ],
+ "jauge": {
+  "nom": "Confiance de M. Mercier",
+  "depuis": 5,
+  "fins": [
+   {"min": 75, "t": "M. Mercier signe pour deux saisons et recommande déjà le club à deux de ses fournisseurs."},
+   {"min": 50, "t": "M. Mercier signe pour une saison. Le renouvellement se jouera sur la qualité du suivi."},
+   {"min": 0, "t": "M. Mercier a signé du bout des lèvres. Sans un gros effort de suivi, il ne renouvellera pas."}
+  ]
+ }
 }
 </script>
 
@@ -868,6 +1251,7 @@ document.getElementById('wipeTxt').textContent = S.sigle || 'FC';
 /* son */
 let ac = null;
 function beep(f, d = .12, type = 'square', v = .05, delay = 0) {
+  if (!SND.on) return;
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + delay;
     o.type = type; o.frequency.setValueAtTime(f, t0); g.gain.setValueAtTime(v, t0); o.connect(g); g.connect(ac.destination);
     o.start(t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.stop(t0 + d + .02); } catch (e) {}
@@ -880,16 +1264,48 @@ function audioInit() {
       for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); let l = 0; for (let i = 0; i < len; i++) { l = (l + .02 * (Math.random()*2 - 1)) / 1.02; d[i] = l * 3.5 * (1 + .35 * Math.sin(i / ac.sampleRate * 2.1 + ch)); } }
       const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 650; bp.Q.value = .5;
       const g = ac.createGain(); g.gain.value = 0; src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start(); SND.crowd = g; }
-    crowd(SND.lvl); } catch (e) {}
+    loops(); applyAmb(); } catch (e) {}
 }
+/* boucles d'ambiance : fond de pièce (ventilation, bureau) et moteur de voiture */
+function loops() {
+  if (SND.room || !ac) return;
+  const len = ac.sampleRate * 3, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let l = 0;
+  for (let i = 0; i < len; i++) { l = (l + .02 * (Math.random()*2 - 1)) / 1.02; d[i] = l * 3; }
+  const s = ac.createBufferSource(); s.buffer = b; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380;
+  const g = ac.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(ac.destination); s.start(); SND.room = g;
+  const eg = ac.createGain(); eg.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160; lp.connect(eg); eg.connect(ac.destination);
+  for (const [fq, v] of [[41, 1], [82.5, .5]]) { const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = fq; og.gain.value = v; o.connect(og); og.connect(lp); o.start();
+    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = .3; lg.gain.value = 1.5; lfo.connect(lg); lg.connect(o.frequency); lfo.start(); }
+  SND.engine = eg;
+}
+function applyAmb() { if (!ac) return; const k = SND.key, on = SND.on, t = ac.currentTime;
+  if (SND.room) SND.room.gain.setTargetAtTime(on && k && k !== 'stade' && k !== 'voiture' ? .03 : 0, t, .8);
+  if (SND.engine) SND.engine.gain.setTargetAtTime(on && k === 'voiture' ? .06 : 0, t, .8);
+  crowd(SND.lvl); }
 function crowd(v, tc = .6) { if (!SND.crowd || !ac) return; SND.crowd.gain.setTargetAtTime(SND.on ? v : 0, ac.currentTime, tc); }
 function roar(peak = .4) { crowd(peak, .15); setTimeout(() => crowd(SND.lvl, 1), 2200); }
-function ambience(key) { SND.lvl = key === 'stade' ? .14 : key === 'vestiaire' ? .05 : key === 'voiture' ? .0 : .015; crowd(SND.lvl); }
-let frVoice = null;
-function speak(txt) {
-  if (!SND.on || !window.speechSynthesis) return;
-  try { const v = speechSynthesis.getVoices(); frVoice = frVoice || v.find(x => /^fr(-|_)FR/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang));
-    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-FR'; if (frVoice) u.voice = frVoice; u.rate = 1.08; u.pitch = 1.05; speechSynthesis.speak(u); } catch (e) {}
+function ambience(key) { SND.key = key; SND.lvl = key === 'stade' ? .14 : key === 'vestiaire' ? .05 : key === 'voiture' ? .0 : key === 'vip' ? .04 : .015; applyAmb(); }
+/* voix : chaque personnage a son timbre (voix d'homme ou de femme si le téléphone en propose plusieurs) */
+let frVoice = null, frVoices = [];
+const VOIX = {directeur:{p:.78, r:.98, g:'h'}, mercier:{p:.92, r:.97, g:'h'}, standardiste:{p:1.2, r:1.1, g:'f'}, coach:{p:1.02, r:1.08, g:'h'}, gps:{p:1, r:.92, g:'f'}, recit:{p:1, r:1.05, g:'f'}, comm:{p:1.05, r:1.08}};
+const FEM = /am[ée]lie|audrey|aur[ée]lie|denise|julie|marie|hortense|c[ée]line|virginie|[ée]lo[iï]se|jos[ée]phine|l[ée]a\b|chantal|sylvie|female|femme|vivienne|brigitte|elsa|charline|coralie|jacqueline|yvette/i;
+const MAS = /thomas|henri|paul|claude|nicolas|daniel|jacques|r[ée]my|yves|antoine|alain|fabrice|j[ée]r[ôo]me|g[ée]rard|mathieu|\bmale|homme|guillaume|[ée]ric|olivier|r[ée]mi/i;
+function voices() { if (!window.speechSynthesis) return; frVoices = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang)); frVoice = frVoices.find(x => /^fr(-|_)FR/i.test(x.lang)) || frVoices[0] || null; }
+if (window.speechSynthesis) { voices(); try { speechSynthesis.addEventListener('voiceschanged', voices); } catch (e) {} }
+function voiceFor(k) { const g = (VOIX[k] || {}).g; if (!g || !frVoices.length) return frVoice; const re = g === 'f' ? FEM : MAS;
+  return frVoices.find(x => /^fr(-|_)FR/i.test(x.lang) && re.test(x.name)) || frVoices.find(x => re.test(x.name)) || frVoice; }
+function speak(txt, who = 'comm', queue = false) {
+  if (!SND.on || !window.speechSynthesis || !txt) return;
+  try { if (!frVoices.length) voices(); if (!queue) speechSynthesis.cancel();
+    const o = VOIX[who] || VOIX.comm, u = new SpeechSynthesisUtterance(String(txt).replace(/[«»"]/g, ''));
+    u.lang = 'fr-FR'; const v = voiceFor(who); if (v) u.voice = v; u.rate = o.r; u.pitch = o.p; speechSynthesis.speak(u); } catch (e) {}
+}
+/* une situation se lit à deux voix : le récit d'un côté, les paroles entre « » avec la voix du personnage */
+function speakScene(txt, who, queue = false) {
+  const parts = String(txt).split(/«\s*([^»]+?)\s*»/);
+  if (parts.length === 1) return speak(txt, who, queue);
+  let first = true;
+  parts.forEach((p, i) => { p = p.replace(/^[\s:,.]+|[\s:]+$/g, ''); if (p) { speak(p, i % 2 ? who : 'recit', queue || !first); first = false; } });
 }
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const COMM = {
@@ -909,7 +1325,59 @@ function cardFx(kind) { const c = $('cardfx'); c.className = 'cardfx ' + kind; v
 function varFx() { const v = $('var'); v.classList.remove('go'); void v.offsetWidth; v.classList.add('go'); speak(pick(COMM.var)); beep(180, .08, 'square', .03); beep(180, .08, 'square', .03, .5); beep(180, .08, 'square', .03, 1); }
 function whoosh() { try { if (!SND.on) return; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const len = ac.sampleRate * .6, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random()*2 - 1) * Math.sin(i / len * Math.PI) * .12;
   const s = ac.createBufferSource(); s.buffer = b; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(300, ac.currentTime); f.frequency.exponentialRampToValueAtTime(3000, ac.currentTime + .5); s.connect(f); f.connect(ac.destination); s.start(); } catch (e) {} }
+/* bruitages de situation (synthétisés, aucun fichier son) ; chacun renvoie le délai avant que le personnage parle */
+function tone(f, d, v = .05, delay = 0, type = 'sine') {
+  if (!SND.on) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + delay;
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .02); g.gain.setValueAtTime(v, t0 + d - .03); g.gain.linearRampToValueAtTime(0, t0 + d);
+    o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + d + .05); } catch (e) {}
+}
+function noise(dur, f0, f1, v = .1, delay = 0, type = 'bandpass', q = 1, env) {
+  if (!SND.on) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const len = Math.max(1, Math.floor(ac.sampleRate * dur)), b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random()*2 - 1) * (env ? env(i / len) : 1);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t0 = ac.currentTime + delay;
+    s.buffer = b; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t0); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t0 + dur); g.gain.value = v;
+    s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t0); } catch (e) {}
+}
+const SFXS = {
+  appel() { tone(440, 1.5, .045); noise(.05, 1500, 1500, .35, 2.3, 'bandpass', .8); return 2600; },   // tonalité d'appel française, puis on décroche
+  clavier() { for (let i = 0; i < 16; i++) noise(.025, 3200, 3200, .18, i * .1 + Math.random() * .05, 'bandpass', 2); return 0; },
+  porte() { beep(1318.5, 1.2, 'sine', .06); beep(1046.5, 1.6, 'sine', .06, .45); return 900; },          // carillon de porte du showroom
+  stylo() { for (let k = 0; k < 5; k++) noise(.18, 2500, 4200, .14, .1 + k * .22, 'bandpass', 3, x => Math.sin(x * Math.PI)); return 0; },
+  notif() { beep(1175, .18, 'sine', .05); beep(1568, .3, 'sine', .05, .12); return 500; }
+};
 function pop(txt, sub, color) { const p = $('pop'); p.innerHTML = esc(txt) + (sub ? `<small>${esc(sub)}</small>` : ''); p.style.color = color || 'var(--lime)'; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
+/* confiance du prospect : calculée à partir des réponses déjà verrouillées (rien à synchroniser en plus) */
+const J = S.jauge || null;
+const trustDelta = h => !h ? 0 : h.c == null ? -8 : h.p >= 100 ? 8 : h.p >= 60 ? 3 : h.p > 0 ? -5 : h.p === 0 ? -12 : -20;
+function trustOf(T) { if (!J || !T) return null; let v = 40;
+  for (let k = J.depuis || 0; k <= T.st && k < N; k++) v += trustDelta(T.hist[k]);
+  return Math.max(0, Math.min(100, v)); }
+const trustShown = T => !!(J && T && ['situation','question','reveal','fin'].includes(T.ph) && T.st >= (J.depuis || 0));
+let lastTrust = null;
+function drawTrust(T) {
+  const el = $('trust'), show = trustShown(T); el.hidden = !show; if (!show) return;
+  const v = trustOf(T), b = $('trustB');
+  $('trustN').textContent = J.nom; $('trustV').textContent = v + ' %'; b.style.width = v + '%'; b.style.background = v >= 65 ? 'var(--lime)' : v >= 40 ? '#e6c35a' : '#ff4352';
+  if (lastTrust != null && v !== lastTrust) { el.classList.remove('up', 'down'); void el.offsetWidth; el.classList.add(v > lastTrust ? 'up' : 'down'); }
+  lastTrust = v;
+}
+/* pièces du dossier : mail, sms, article, fiche, tableau, contrat */
+const paras = s => String(s || '').split('\n').map(l => `<p>${esc(l)}</p>`).join('');
+function docHtml(d) {
+  if (!d) return '';
+  if (d.type === 'mail') return `<div class="doc mail"><div class="mh"><b>${esc(d.objet)}</b><span>De : ${esc(d.de)} · À : ${esc(d.a)}</span><span>${esc(d.date)}</span></div><div class="mb">${paras(d.corps)}</div></div>`;
+  if (d.type === 'sms') return `<div class="doc sms"><div class="sh"><b>${esc(d.de)}</b><span>${esc(d.heure)}</span></div><p class="bub">${esc(d.texte)}</p></div>`;
+  if (d.type === 'article') return `<div class="doc art"><div class="src">${esc(d.source)} · ${esc(d.date)}</div><h3>${esc(d.titre)}</h3>${paras(d.corps)}</div>`;
+  if (d.type === 'fiche') return `<div class="doc"><div class="dt">${esc(d.titre)}</div><dl>${(d.lignes || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
+  if (d.type === 'tableau') return `<div class="doc"><div class="dt">${esc(d.titre)}</div><table>${d.entetes ? `<thead><tr>${d.entetes.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>` : ''}
+    <tbody>${(d.lignes || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>${d.total ? `<tfoot><tr><td colspan="${Math.max(1, (d.entetes || d.total).length - 1)}">${esc(d.total[0])}</td><td>${esc(d.total[1])}</td></tr></tfoot>` : ''}</table></div>`;
+  if (d.type === 'contrat') return `<div class="doc ct"><h3>${esc(d.titre)}</h3><ol>${(d.clauses || []).map(c => `<li>${esc(c)}</li>`).join('')}</ol><div class="sig">${(d.signataires || []).map(s => `<span>${esc(s)}</span>`).join('')}</div></div>`;
+  return '';
+}
+const docBlock = d => d ? `<p class="doclab">${esc(d.label || 'Document')}</p>${docHtml(d)}` : '';
+const docFold = d => d ? `<details class="docd"><summary>Revoir : ${esc(d.label || 'le document')}</summary>${docHtml(d)}</details>` : '';
 function levelCard(i) { const l = $('lvl'); l.innerHTML = `<small>Niveau ${levelOf(i)} / ${levels.length}</small><b>${esc(S.etapes[i].lieu)}</b>`; l.classList.remove('go'); void l.offsetWidth; l.classList.add('go'); }
 
 /* ======================================================================
@@ -1074,7 +1542,7 @@ function drawDash() {
     h += `<div class="win"><p class="who" style="justify-content:center;color:${COL[TEAMS[w]]}">${sc[0] === sc[1] ? 'Égalité aux points, départagée au temps' : 'Victoire'}</p><div class="big" style="color:${COL[TEAMS[w]]}">${esc(teamName(TEAMS[w]))}</div><p class="say">${sc[w]} points contre ${sc[1-w]}.</p></div>`; }
   h += TEAMS.map((t, i) => { const T = st.teams[t];
     return `<article class="tcard" style="--c:${COL[t]}"><h3>${esc(teamName(t))}<span class="hint">${T.pl.length} joueur${T.pl.length > 1 ? 's' : ''} connecté${T.pl.length > 1 ? 's' : ''}</span></h3>
-      <p class="hint" style="margin:4px 0 0">${esc(phaseTxt(T))}${T.ser >= 2 ? ' · <span class="streak">série x' + T.ser + '</span>' : ''}</p>
+      <p class="hint" style="margin:4px 0 0">${esc(phaseTxt(T))}${T.ser >= 2 ? ' · <span class="streak">série x' + T.ser + '</span>' : ''}${trustShown(T) ? ' · ' + esc(J.nom) + ' : ' + trustOf(T) + ' %' : ''}</p>
       <div class="kpi"><div><span>Score</span><b>${T.tot}</b></div><div><span>Chrono</span><b data-clk="${t}">--</b></div><div><span>Temps cumulé</span><b>${fmt(T.used)}</b></div></div>
       <div class="roster">${T.pl.map(p => `<span class="${p.c != null ? 'ok' : ''}" style="--tc:${COL[t]}">${esc(p.n)}${T.ph === 'question' ? (p.c != null ? ' · a voté' : ' · réfléchit') : ''}</span>`).join('') || '<span>Personne pour l’instant</span>'}</div>
       <div class="dots">${S.etapes.map((e, k) => { const v = T.hist[k]; const tot = v ? v.p + v.b : null;
@@ -1150,6 +1618,7 @@ function renderPlayer(force) {
   const key = !me.n ? 'nom' : !T ? 'wait' + pUp : [T.ph, T.st, T.ph === 'question' ? JSON.stringify(T.pl) + me.v?.c : T.ph === 'attente' ? T.pl.map(p => p.n).join() : T.ph === 'fin' ? JSON.stringify(Object.values(ST.teams).map(x => x.ph + x.tot)) : ''].join('|');
   if (!force && key === sig) return;
   const prev = sig; sig = key;
+  drawTrust(T);
   // effets à l'entrée d'une nouvelle phase
   if (T && prev.split('|')[0] + prev.split('|')[1] !== T.ph + T.st) enterPhase(T);
   let h = '';
@@ -1168,12 +1637,12 @@ function renderPlayer(force) {
     h = dialog(S.accueil.perso, S.accueil.texte) + `<div class="act"><button class="btn" data-nx>On y va !</button></div>`;
   } else if (T.ph === 'situation') {
     const e = S.etapes[T.st];
-    h = `<p class="hint" style="margin:0 0 4px">Question ${T.st+1} / ${N} · ${esc(e.titre)}</p>` + dialog(e.perso, e.situation) +
+    h = `<p class="hint" style="margin:0 0 4px">Question ${T.st+1} / ${N} · ${esc(e.titre)}</p>` + dialog(e.perso, e.situation) + docBlock(e.doc) +
       `<div class="act"><span class="hint">Lisez la situation ensemble. Le chrono démarre au coup d'envoi.</span><button class="btn" data-nx>Coup d'envoi</button></div>`;
   } else if (T.ph === 'question') {
     const e = S.etapes[T.st], myC = me.v && me.v.s === T.st && me.v.g === ST.g ? me.v.c : null;
     const voted = T.pl.filter(p => p.c != null).length;
-    h = `<p class="who"><span class="av">Q${T.st+1}</span>${esc(e.titre)}</p><h2>${esc(e.question)}</h2><ol class="ch">${order(T.st).map((ci, k) =>
+    h = `<p class="who"><span class="av">Q${T.st+1}</span>${esc(e.titre)}</p><h2>${esc(e.question)}</h2>${docFold(e.doc)}<ol class="ch">${order(T.st).map((ci, k) =>
       `<li><button data-c="${ci}" class="${myC === ci ? 'mine' : ''}"><span class="l">${LET[k]}</span><span>${esc(e.choix[ci].t)}</span><span></span>
         <span class="vt">${T.pl.filter(p => p.c === ci).map(p => `<i class="${p.id === me.id ? 'me' : ''}">${esc(p.n)}</i>`).join('')}</span></button></li>`).join('')}</ol>
       <p class="hint">${voted} / ${T.pl.length} ont voté. ${myC == null ? 'À toi de voter !' : 'Tu peux changer ton vote tant que tout le monde n’a pas voté.'}</p>`;
@@ -1181,6 +1650,7 @@ function renderPlayer(force) {
     const e = S.etapes[T.st], r = T.hist[T.st] || {}, best = Math.max(...e.choix.map(c => c.pts));
     h = `<p class="who"><span class="av">Q${T.st+1}</span>Verdict de l'arbitre</p><div class="res">
       <div>Réponse<b>${r.p > 0 ? '+' : ''}${r.p}</b></div><div>Bonus<b>+${r.b}</b></div><div>Temps<b>${r.c == null ? 'Hors délai' : r.s + ' s'}</b></div></div>
+      ${repOf(e, r) ? (() => { const rp = perso(e.repPerso || e.perso); return `<div class="rep"><span class="av">${esc(rp.a)}</span><p class="who">${esc(rp.n)} réagit</p><p class="say" data-tw="${esc(repOf(e, r))}"></p></div>`; })() : ''}
       <ol class="ch">${order(T.st).map((ci, k) => { const c = e.choix[ci], n = r.d && r.d[ci] || 0;
         return `<li><button disabled class="${c.pts === best ? 'best' : ''} ${r.c === ci ? 'mine' : ''}"><span class="l">${LET[k]}</span><span>${esc(c.t)}</span><span class="pill ${pcls(c.pts)}">${c.pts > 0 ? '+' : ''}${c.pts}</span>
           ${r.c === ci || c.pts === best ? `<span class="fb">${r.c === ci ? 'Choix de l’équipe' + (n ? ' (' + n + ' vote' + (n > 1 ? 's' : '') + ')' : '') + '. ' : ''}${esc(c.fb)}</span>` : n ? `<span class="fb">${n} vote${n > 1 ? 's' : ''}</span>` : ''}</button></li>`; }).join('')}</ol>
@@ -1194,27 +1664,43 @@ function renderPlayer(force) {
     if (allDone) { const o = ST.teams[others[0]], win = T.tot > o.tot || (T.tot === o.tot && T.used <= o.used);
       res = `<h2 style="color:${win ? 'var(--lime)' : '#ff8a8a'}">${win ? 'Victoire ! La coupe est pour vous.' : 'Défaite… ' + esc(teamName(others[0])) + ' l’emporte.'}</h2><p class="say">${T.tot} points contre ${o.tot}.</p>`; }
     else res = `<p class="hint">L'autre équipe n'a pas encore terminé. Le résultat final s'affichera ici.</p>`;
-    h = `<p class="who">${esc(teamName(me.t))} · Match terminé</p><div class="big">${T.tot} pts</div><h2>${esc(title)}</h2>${res}<p class="say">${esc(S.fin)}</p>`;
+    const tv = trustOf(T), fin = J && J.fins && tv != null ? J.fins.find(f => tv >= f.min) : null;
+    const deal = fin ? `<div class="coach"><strong>${esc(J.nom)} : ${tv} %.</strong> ${esc(fin.t)}</div>` : '';
+    h = `<p class="who">${esc(teamName(me.t))} · Match terminé</p><div class="big">${T.tot} pts</div><h2>${esc(title)}</h2>${res}${deal}<p class="say">${esc(S.fin)}</p>`;
   }
   card.innerHTML = h; card.scrollTop = 0;
   const tw = card.querySelector('[data-tw]'); if (tw) typewrite(tw);
   const nm = $('nm'); if (nm && !matchMedia('(pointer:coarse)').matches) nm.focus();
 }
 function dialog(k, text) { const p = perso(k); return `<p class="who"><span class="av">${esc(p.a)}</span>${esc(p.n)}</p><p class="say" data-tw="${esc(text)}"></p>`; }
-let twTimer = null;
+const SILENCE = {mercier:'Allô ? Vous êtes toujours là ?', standardiste:'Allô ? … Allô ?', directeur:'Alors ? J’attends toujours votre réponse.', coach:'Le temps est passé : sur le terrain, il faut trancher.'};
+function repOf(e, r) { if (!r) return ''; if (r.c == null) return SILENCE[e.repPerso || e.perso] || ''; const c = e.choix[r.c]; return c && c.rep || ''; }
+let twTimer = null, twWait = null, twDelay = 0;
 function typewrite(el) {
-  clearInterval(twTimer); const full = el.dataset.tw; let i = 0; speaking = true;
+  clearInterval(twTimer); clearTimeout(twWait); const full = el.dataset.tw, wait = twDelay; let i = 0; twDelay = 0;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = full; speaking = false; return; }
-  twTimer = setInterval(() => { i += 2; el.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(twTimer); speaking = false; } else if (i % 12 === 0) beep(320 + Math.random()*80, .03, 'square', .015); }, 22);
-  el.onclick = () => { clearInterval(twTimer); el.textContent = full; speaking = false; };
+  const run = () => { speaking = true; twTimer = setInterval(() => { i += 2; el.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(twTimer); speaking = false; } else if (i % 12 === 0) beep(320 + Math.random()*80, .03, 'square', .015); }, 22); };
+  if (wait) { speaking = false; el.textContent = '…'; twWait = setTimeout(run, wait); } else run();
+  el.onclick = () => { clearTimeout(twWait); clearInterval(twTimer); el.textContent = full; speaking = false; };
 }
 function enterPhase(T) {
-  if (['situation','question','reveal'].includes(T.ph)) { const e = S.etapes[T.st];
-    goScene(e.decor, T.ph === 'situation' ? e.perso : null, T.ph === 'situation' && levels.includes(T.st) ? () => { levelCard(T.st); speak('Niveau ' + levelOf(T.st) + ' : ' + e.lieu); } : null); }
+  const e = S.etapes[T.st];
+  W_mood(trustShown(T) ? trustOf(T) : null);
+  if (T.ph === 'situation') {
+    // bruitage (sonnerie, carillon, notification…), puis le personnage parle
+    const fx = e.sfx || (e.doc && /^(sms|mail)$/.test(e.doc.type) ? 'notif' : null);
+    const wait = fx && SFXS[fx] ? (SFXS[fx]() || 0) : 0, lvl = levels.includes(T.st);
+    twDelay = wait;
+    goScene(e.decor, e.perso, lvl ? () => { levelCard(T.st); speak('Niveau ' + levelOf(T.st) + ' : ' + e.lieu); setTimeout(() => speakScene(e.situation, e.perso, true), wait); } : null);
+    if (!lvl) setTimeout(() => speakScene(e.situation, e.perso), wait);
+  } else if (T.ph === 'question' || T.ph === 'reveal') goScene(e.decor, T.ph === 'reveal' ? (e.repPerso || e.perso) : null);
   if (T.ph === 'attente') goScene('vestiaire', 'coach');
-  if (T.ph === 'intro') { goScene('directeur', 'directeur'); whistle(); }
-  else if (T.ph === 'question') whistle();
+  if (T.ph === 'intro') { goScene('directeur', 'directeur'); whistle(); setTimeout(() => speakScene(S.accueil.texte, S.accueil.perso), 900); }
+  else if (T.ph === 'question') { whistle(); try { speechSynthesis.cancel(); } catch (err) {} }
   else if (T.ph === 'reveal') { const r = T.hist[T.st]; if (!r) return;
+    const rk = e.repPerso || e.perso, rt = repOf(e, r);
+    twDelay = rt ? 2000 : 0;
+    setTimeout(() => { W_react(rk, r.p >= 60 ? 'nod' : r.p <= 0 ? 'shake' : null); if (rt) speak(rt, rk, true); }, 1800);
     varFx();
     setTimeout(() => {
       if (r.p >= 100) { pop('BUT !', '+' + (r.p + r.b) + ' pts' + (T.ser >= 2 ? ' · série x' + T.ser : '')); cheer(); roar(.45); speak(T.ser >= 2 ? pick(COMM.but) + ' ' + COMM.serie(T.ser) : pick(COMM.but)); }
@@ -1239,7 +1725,7 @@ card.addEventListener('click', ev => {
    ====================================================================== */
 let view = '', demo = false;
 function sndUi() { const b = $('snd'); b.hidden = !me; b.textContent = 'Son : ' + (SND.on ? 'activé' : 'coupé'); }
-$('snd').addEventListener('click', () => { SND.on = !SND.on; store.set('ms2-son', SND.on); if (SND.on) audioInit(); else { crowd(0, .1); try { speechSynthesis.cancel(); } catch (e) {} } sndUi(); });
+$('snd').addEventListener('click', () => { SND.on = !SND.on; store.set('ms2-son', SND.on); if (SND.on) audioInit(); else { crowd(0, .1); applyAmb(); try { speechSynthesis.cancel(); } catch (e) {} } sndUi(); });
 addEventListener('pointerdown', () => audioInit(), {once:true});
 function demoView() {
   $('ui').classList.add('demo'); $('stage').style.display = 'none'; $('phones').hidden = false;
@@ -1275,7 +1761,7 @@ addEventListener('hashchange', route);
 /* ======================================================================
    MONDE 3D : chaque lieu est une pièce meublée, vue à la première personne
    ====================================================================== */
-let W = null, W_board = () => {}, speaking = false, speakerOf = null;
+let W = null, W_board = () => {}, W_react = () => {}, W_mood = () => {}, speaking = false, speakerOf = null;
 function init3D() {
   if (!window.THREE || location.hash === '#demo') return;
   const canvas = $('stage');
@@ -1330,7 +1816,7 @@ function init3D() {
       rows.forEach((r, i) => { g.fillStyle = i === 0 ? 'rgba(212,255,58,.18)' : 'rgba(255,255,255,.05)'; g.fillRect(12, 58 + i*42, w - 24, 36); g.fillStyle = '#dfe7e2'; font(g, 19, 400, 'Barlow'); g.fillText(r, 24, 82 + i*42); }); }),
     slide: () => CT(1024, 576, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#0f7a4a'; g.fillRect(0, 0, w, 110); crestDraw(g, 70, 55, .38);
       g.fillStyle = '#fff'; font(g, 50); g.fillText(`${S.club || 'Club'} × ${S.entreprise || 'Partenaire'}`, 140, 74);
-      [['8 500', 'spectateurs par match'], ['42 000', 'abonnés sur les réseaux'], ['12', 'actions joueurs par an']].forEach(([n, l], i) => { g.fillStyle = '#0f7a4a'; font(g, 84); g.fillText(n, 60 + i*330, 260); g.fillStyle = '#334'; font(g, 26, 600, 'Barlow'); g.fillText(l, 60 + i*330, 300); });
+      [['1 100', 'spectateurs par match'], ['9 500', 'abonnés sur les réseaux'], ['480', 'licenciés et leurs familles']].forEach(([n, l], i) => { g.fillStyle = '#0f7a4a'; font(g, 84); g.fillText(n, 60 + i*330, 260); g.fillStyle = '#334'; font(g, 26, 600, 'Barlow'); g.fillText(l, 60 + i*330, 300); });
       g.fillStyle = '#d4ff3a'; g.fillRect(60, 360, 900, 8); g.fillStyle = '#334'; font(g, 30, 600, 'Barlow'); g.fillText('Votre besoin : visibilité de la nouvelle concession + recrutement', 60, 430); g.fillText('Notre réponse : maillot, panneaux, journée recrutement avec les joueurs', 60, 480); }),
     paper: (title, big) => CT(512, 700, (g, w, h) => { g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#0f7a4a'; g.fillRect(0, 0, w, 16); g.fillStyle = '#222'; font(g, 34); g.textAlign = 'center'; g.fillText(title, w/2, 80); if (big) { font(g, 64); g.fillStyle = '#0f7a4a'; g.fillText(big, w/2, 170); }
       g.fillStyle = '#9a9a9a'; for (let y = 220; y < 560; y += 26) g.fillRect(50, y, (w - 100) * (.6 + Math.random()*.4), 7); g.fillStyle = '#222'; g.fillRect(50, 620, 160, 3); g.fillRect(300, 620, 160, 3); font(g, 18, 400, 'Barlow'); g.fillText('Le club', 130, 650); g.fillText('Le partenaire', 380, 650); }),
@@ -1626,6 +2112,10 @@ function init3D() {
     };
   });
   W_board = (a, b) => boardTex.draw(a, b);
+  // le prospect réagit : il hoche la tête (bonne réponse) ou la secoue (mauvaise) ; s'il ne vous fait plus confiance, il croise les bras
+  W_react = (k, kind) => { const p = W && W.cur && W.cur.people[k]; if (p && kind) p.userData.react = {kind, t:1.6}; };
+  W_mood = v => { for (const key in ROOMS) { const m = ROOMS[key].people.mercier; if (!m) continue; const U = m.userData; if (U.base == null) U.base = U.pose;
+    U.pose = v != null && v < 35 && U.base !== 'hand' ? 'cross' : U.base; } };
 
   /* confettis */
   const cn = 600, cp = new Float32Array(cn*3), cc = new Float32Array(cn*3);
@@ -1677,6 +2167,8 @@ function frame(now) {
     for (const k in r.people) { const p = r.people[k], U = p.userData, talk = speakerOf === k && speaking, ph = U.ph;
       U.tor.scale.y = 1 + Math.sin(t * 2 + ph) * .015;
       U.head.lookAt(W.cam.position); U.head.rotation.z += Math.sin(t * .7 + ph) * .03;
+      if (U.react) { U.react.t -= dt; const a = Math.sin((1.6 - U.react.t) * 11) * .16 * Math.min(1, U.react.t * 1.5);
+        if (U.react.kind === 'nod') U.head.rotation.x += a; else U.head.rotation.y += a; if (U.react.t <= 0) U.react = null; }
       U.mouth.scale.y = talk ? 1 + Math.abs(Math.sin(t * 14)) * 3 : 1;
       const aR = U.armR.rotation, aL = U.armL.rotation, eR = U.elR.rotation, eL = U.elL.rotation;
       if (U.pose === 'hand') { aR.set(-.85 + Math.sin(t * 3) * .03, 0, -.1); eR.set(-.45, 0, 0); aL.set(0, 0, .07); eL.set(-.12, 0, 0); }
