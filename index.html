@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mission Sponsor, l'escape game</title>
+<meta name="claude:search" content="Escape game de formation en 3D vu à la première personne, dans l'univers d'un club de football : deux équipes de joueurs votent depuis leur téléphone pour trouver et signer un sponsor, du bureau du directeur jusqu'au salon VIP du stade. Dix-huit situations à cinq choix avec points, chrono, bonus de rapidité et de série. Un écran formateur suit les deux équipes en direct, comme un tableau d'affichage de stade.">
+<meta name="theme-color" content="#06110d">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un jeu vidéo de foot : HUD de stade, dialogues de personnages, « BUT ! » plein écran, vocabulaire de vestiaire.
+   IDEA: vivre la recherche de sponsor à la première personne, du bureau du directeur au salon VIP, comme un mode carrière.
+   PICTURE: la scène 3D plein écran (pièces meublées, personnages qui parlent) ; l'interface flotte par-dessus comme un HUD.
+   COLOUR and TYPE: nuit vert-noir, jaune fluo de chasuble, bleu et rouge des équipes ; Oswald pour le HUD, Barlow pour les dialogues.
+   LAYOUT: HUD compact en haut, boîte de dialogue et choix en bas (feuille sur téléphone), la scène au milieu. */
+:root{color-scheme:dark;--bg:#06110d;--ink:#f2f7f1;--mut:#a9bdb1;--panel:rgba(6,16,12,.92);--lime:#d4ff3a;--blue:#3b82ff;--red:#ff4352;--tc:var(--lime)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;background:radial-gradient(ellipse at 50% 30%,#123826,#06110d 70%)}
+#wipe{position:fixed;inset:0;pointer-events:none;transform:translateX(-110%);background:linear-gradient(100deg,transparent 0,#0f7a4a 8%,#0f7a4a 92%,transparent 100%);display:grid;place-items:center;z-index:5}
+#wipe.go{animation:wipe .9s cubic-bezier(.7,0,.3,1)}
+#wipe svg{width:min(34vw,220px);height:auto;filter:drop-shadow(0 10px 30px #000a)}
+@keyframes wipe{0%{transform:translateX(-110%)}45%,55%{transform:none}100%{transform:translateX(110%)}}
+.var{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);background:#000d;border:2px solid #fff3;border-radius:12px;padding:12px 26px;text-align:center;pointer-events:none;opacity:0;z-index:6;overflow:hidden;font-family:Oswald,sans-serif}
+.var b{display:block;font-size:clamp(40px,9vw,80px);line-height:1;letter-spacing:.08em;color:#fff}
+.var span{font-size:16px;color:var(--lime);text-transform:uppercase}
+.var::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent,rgba(212,255,58,.25),transparent);height:40%;animation:scan 1s linear infinite}
+.var.go{animation:varin 1.8s ease forwards}
+@keyframes varin{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}10%,85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0}}
+@keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(260%)}}
+.cardfx{position:fixed;left:50%;top:22%;width:clamp(60px,12vw,110px);aspect-ratio:2/3;border-radius:8px;box-shadow:0 14px 40px #000c;opacity:0;pointer-events:none;z-index:6}
+.cardfx.y{background:linear-gradient(135deg,#ffe14d,#f5c400)}.cardfx.r{background:linear-gradient(135deg,#ff5a5a,#c8102e)}
+.cardfx.go{animation:cardin 1.9s ease-out forwards}
+@keyframes cardin{0%{opacity:0;transform:translate(-50%,40px) rotate(-30deg) scale(.5)}20%{opacity:1;transform:translate(-50%,0) rotate(8deg) scale(1.1)}30%{transform:translate(-50%,0) rotate(0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
+.sndb{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(58vh + 22px);z-index:4;min-height:36px;font-size:13px;padding:4px 12px;background:#000a;color:#fff;border:1px solid #fff4}
+@media(min-width:701px){.sndb{bottom:auto;top:14px}}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));pointer-events:none}
+#ui>*{pointer-events:auto}
+#ui>.grow{flex:1;pointer-events:none}
+h1,h2,h3,.hud,.btn,.who,.pop,.lvl{font-family:Oswald,Impact,sans-serif;letter-spacing:.01em}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:clamp(20px,2.4vw,28px);line-height:1.15;margin:2px 0 10px;text-wrap:balance}
+p{margin:0 0 10px}
+/* HUD */
+.hud{align-self:center;width:min(760px,100%);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);background:#050b08ee;border:2px solid #1d2a22;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #0008}
+.hud .tm{padding:6px 14px;display:flex;flex-direction:column;justify-content:center;background:var(--tc)}
+.hud .tm.r{background:#0b1510;text-align:right}
+.hud .tm b{font-size:clamp(24px,4vw,40px);line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+.hud .tm span{font-size:13px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .mid{padding:6px 16px;text-align:center;display:flex;flex-direction:column;justify-content:center;border-inline:2px solid #1d2a22}
+.clock{font-size:clamp(28px,4.6vw,46px);line-height:1;color:var(--lime);font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(212,255,58,.5)}
+.clock.hot{color:#ff5c5c;text-shadow:0 0 16px #ff3b3b99;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{opacity:.55}}
+.mid small{font-size:13px;color:var(--mut);white-space:nowrap}
+.streak{color:#ffb02e}
+/* dialogue & cartes */
+.card{align-self:center;width:min(880px,100%);background:var(--panel);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid #ffffff1c;border-top:4px solid var(--tc);border-radius:18px;padding:clamp(14px,2.2vw,24px);box-shadow:0 18px 50px #000b;max-height:56vh;overflow-y:auto;overscroll-behavior:contain}
+.who{display:flex;align-items:center;gap:10px;color:var(--tc);font-size:15px;text-transform:uppercase;margin:0 0 6px}
+.who .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:#06110d;font-size:15px;flex:none}
+.say{font-size:clamp(16px,1.4vw,20px)}
+.say .cur{display:inline-block;width:.5em;animation:pulse .5s infinite alternate}
+.ch{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:8px}
+.ch button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#ffffff0d;border:2px solid #ffffff1f;cursor:pointer;font-size:clamp(15px,1.2vw,18px);line-height:1.35;min-height:52px}
+.ch button:hover:not([disabled]){background:#ffffff1a;border-color:#ffffff55}
+.ch button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.ch button.mine{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 22%,transparent)}
+.ch button[disabled]{cursor:default}
+.ch .l{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ffffff1f;font:700 18px Oswald,sans-serif}
+.ch .mine .l{background:var(--tc);color:#06110d}
+.ch .vt{grid-column:2/4;display:flex;flex-wrap:wrap;gap:4px}
+.ch .vt i{font-style:normal;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:#ffffff22}
+.ch .vt i.me{background:var(--tc);color:#06110d}
+.ch .fb{grid-column:2/4;font-size:14px;color:var(--mut)}
+.ch .best{border-color:var(--lime);background:rgba(212,255,58,.1)}
+.ch .team{border-color:#fff;border-style:dashed}
+.pill{font:700 14px Oswald,sans-serif;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.p100{background:var(--lime);color:#06110d}.p60{background:#7fd07a;color:#06110d}.p30{background:#e6c35a;color:#06110d}.p0{background:#5b6b62}.pn{background:#ff4352}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;margin-top:6px}
+.act .hint{flex:1 1 220px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;padding:10px 22px;border-radius:999px;background:var(--lime);color:#06110d;font-size:19px;font-weight:700;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn:hover{filter:brightness(1.08)}.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid #ffffff44}
+.btn.sm{min-height:40px;font-size:15px;padding:6px 14px}
+.btn.b{background:var(--blue);color:#fff}.btn.r{background:var(--red);color:#fff}
+.coach{border-left:4px solid var(--lime);background:rgba(212,255,58,.07);padding:10px 14px;border-radius:8px;margin:8px 0}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:6px 0 10px}
+.res div{background:#ffffff0d;border-radius:12px;padding:8px 12px;font-size:14px}
+.res b{display:block;font:700 28px/1.1 Oswald,sans-serif;color:var(--lime)}
+.big{font:700 clamp(52px,10vw,104px)/1 Oswald,sans-serif;color:var(--tc)}
+.hint{font-size:14px;color:var(--mut)}
+input.name{all:unset;box-sizing:border-box;width:100%;min-height:52px;padding:10px 16px;border-radius:12px;background:#ffffff12;border:2px solid #ffffff33;font-size:18px}
+input.name:focus{border-color:var(--tc)}
+.roster{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.roster span{background:#ffffff14;border-radius:99px;padding:4px 12px;font-weight:600}
+.roster span.ok{background:color-mix(in srgb,var(--tc) 35%,transparent)}
+/* effets jeu vidéo */
+.pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.3);font-size:clamp(54px,13vw,150px);font-weight:700;color:var(--lime);text-shadow:0 6px 0 #000,0 0 40px currentColor;pointer-events:none;opacity:0;white-space:nowrap;text-transform:uppercase}
+.pop.go{animation:pop 1.7s ease-out forwards}
+.pop small{display:block;font-size:.3em;text-align:center;color:#fff;text-shadow:0 3px 0 #000}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(2deg)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+.lvl{position:fixed;left:0;right:0;top:30%;text-align:center;pointer-events:none;opacity:0}
+.lvl.go{animation:lvl 2.2s ease-out forwards}
+.lvl small{display:block;font-size:clamp(16px,2.4vw,22px);color:var(--lime);text-transform:uppercase}
+.lvl b{display:inline-block;font-size:clamp(34px,7vw,72px);line-height:1.05;padding:4px 30px;background:linear-gradient(90deg,transparent,#000c 15%,#000c 85%,transparent)}
+@keyframes lvl{0%{opacity:0;transform:translateX(-40px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateX(40px)}}
+/* écran formateur */
+.dash{align-self:center;width:min(1150px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow-y:auto;max-height:100%}
+.tcard{background:var(--panel);border:1px solid #ffffff22;border-top:6px solid var(--c);border-radius:16px;padding:14px 16px}
+.tcard h3{margin:0;font-size:26px;color:var(--c);display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.kpi div{background:#ffffff0b;border-radius:10px;padding:6px 10px}
+.kpi b{display:block;font:700 clamp(24px,3vw,36px)/1.05 Oswald,sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mut)}
+.dots{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:8px}
+.dots span{height:26px;border-radius:6px;background:#ffffff12;display:grid;place-items:center;font:600 12px Oswald,sans-serif;color:#06110d}
+.dots .now{outline:2px solid var(--c);color:var(--ink)}
+.panel{grid-column:1/-1;background:var(--panel);border-radius:14px;padding:12px 16px;border:1px solid #ffffff22}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:8px}
+.links>div{background:#ffffff0b;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.links code{font-size:13px;overflow-wrap:anywhere;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.win{grid-column:1/-1;text-align:center;background:var(--panel);border:2px solid var(--lime);border-radius:16px;padding:14px}
+.net{font-size:13px;color:var(--mut)}.net i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4352;margin-right:6px}.net.on i{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+#ui.demo{display:block;overflow-y:auto}#ui.demo>*{margin:0 auto 12px}#ui.demo .grow{display:none}#ui.demo .dash{max-height:none;overflow:visible}
+.phones{width:min(1500px,100%);display:grid;grid-template-columns:repeat(3,246px);gap:16px 20px;justify-content:center}@media(max-width:820px){.phones{grid-template-columns:repeat(auto-fill,246px)}}
+.ph b{display:block;font:700 15px Oswald,sans-serif;margin-bottom:4px}
+.ph .scr{width:246px;height:519px;border:6px solid #111;border-radius:28px;overflow:hidden;background:#000;box-shadow:0 10px 30px #000a}
+.ph iframe{width:390px;height:844px;border:0;transform:scale(.6);transform-origin:0 0;display:block}
+[hidden]{display:none!important}
+@media(max-width:700px){
+  body{font-size:15px}
+  .dash{grid-template-columns:minmax(0,1fr)}
+  .card{max-height:58vh;border-radius:16px}
+  .hud .tm{padding:5px 10px}.hud .mid{padding:5px 10px}
+  .ch button{grid-template-columns:32px minmax(0,1fr) auto;padding:9px 10px;gap:8px}.ch .l{width:30px;height:30px;font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.clock.hot,.say .cur{animation:none}.pop.go,.lvl.go{animation-duration:.01s}}
+</style></head><body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="wipe"><svg viewBox="-130 -135 260 270" aria-hidden="true"><path d="M0-120 110-80 95 40 0 125-95 40-110-80Z" fill="#0f7a4a" stroke="#d4ff3a" stroke-width="10"/><text x="0" y="20" text-anchor="middle" font-family="Oswald,Impact,sans-serif" font-size="64" font-weight="700" fill="#d4ff3a" id="wipeTxt">FC</text></svg></div>
+<div class="var" id="var"><b>VAR</b><span>Vérification en cours…</span></div>
+<div class="cardfx" id="cardfx"></div>
+<button class="btn ghost sm sndb" id="snd" hidden>Son : activé</button>
+<div id="ui">
+  <header class="hud" id="hud" hidden>
+    <div class="tm" id="hL"><span id="hLn">Équipe</span><b id="hLs">0</b></div>
+    <div class="mid"><div class="clock" id="clock">--</div><small id="hStep">Avant-match</small></div>
+    <div class="tm r" id="hR"><span id="hRn">Question</span><b id="hRs">-</b></div>
+  </header>
+  <div class="grow"></div>
+  <section class="card" id="card" aria-live="polite"><p class="who">Chargement du stade…</p><h1>Mission Sponsor</h1></section>
+  <section class="dash" id="dash" hidden></section>
+  <section class="phones" id="phones" hidden></section>
+</div>
+<div class="lvl" id="lvl"></div>
+<div class="pop" id="pop"></div>
+
+<!-- ============ SCÉNARIO : remplacer ce bloc pour un autre cours ============
+decor : directeur, tactique, standard, voiture, showroom, reunion, prospect, vip
+perso : directeur, mercier, standardiste, coach, gps
+pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge -->
+<script type="application/json" id="scenario">
+{
+ "titre": "Mission Sponsor",
+ "sousTitre": "Trouvez un sponsor maillot et faites-le signer avant le coup de sifflet final.",
+ "club": "FC Horizon",
+ "sigle": "FCH",
+ "entreprise": "Garage Mercier",
+ "temps": 60,
+ "bonusMax": 50,
+ "bonusSerie": 25,
+ "equipes": [
+  {
+   "id": "bleue",
+   "nom": "Équipe Bleue"
+  },
+  {
+   "id": "rouge",
+   "nom": "Équipe Rouge"
+  }
+ ],
+ "accueil": {
+  "perso": "directeur",
+  "texte": "Entrez, entrez. Asseyez-vous. Je ne vais pas tourner autour du pot : notre sponsor maillot ne renouvelle pas son contrat. Il manque 80 000 € au budget de la saison prochaine. Je ne vous demande pas de jouer un match, je vous demande de m'en gagner un autre : trouver un nouveau partenaire et le faire signer. Dix-huit situations vous attendent, du premier coup de fil jusqu'à la signature. Chacun vote sur son téléphone, et c'est la majorité de l'équipe qui décide. Bonne réponse, ce sont des points. Rapidité, c'est un bonus. Bonnes réponses à la suite, c'est un bonus de série. Les mauvais choix peuvent vous coûter un carton rouge. Allez, au boulot !"
+ },
+ "fin": "Coup de sifflet final ! Retour au vestiaire pour le débrief avec votre formateur.",
+ "etapes": [
+  {
+   "lieu": "Bureau du directeur",
+   "decor": "directeur",
+   "perso": "directeur",
+   "titre": "Fixer l'objectif",
+   "situation": "Avant de partir à la chasse, il faut savoir ce qu'on cherche. Qu'est-ce que vous me proposez de définir en premier ?",
+   "question": "Que faut-il définir avant de chercher un sponsor ?",
+   "coach": "On ne part jamais en prospection sans objectif : combien, pour quoi faire, sur quelle durée, et ce que le club peut offrir en échange.",
+   "choix": [
+    {
+     "t": "Le montant recherché, la durée du contrat, ce que le club peut offrir en échange et le profil de partenaire idéal.",
+     "pts": 100,
+     "fb": "Objectif chiffré, durée, contreparties, cible : vous avez votre feuille de match."
+    },
+    {
+     "t": "Le montant recherché, pour savoir combien demander.",
+     "pts": 60,
+     "fb": "C'est le point de départ, mais sans contreparties ni cible, impossible de construire une offre."
+    },
+    {
+     "t": "La liste des entreprises de la ville, pour commencer à appeler tout de suite.",
+     "pts": 30,
+     "fb": "Vous courez avant de savoir où est le but. D'abord l'objectif, ensuite la liste."
+    },
+    {
+     "t": "Le design du nouveau maillot, pour faire rêver les sponsors.",
+     "pts": 0,
+     "fb": "Joli, mais ce n'est pas ce qui fait signer une entreprise."
+    },
+    {
+     "t": "Rien de spécial : on verra bien ce que les entreprises sont prêtes à donner.",
+     "pts": -20,
+     "fb": "Sans objectif, c'est le prospect qui fixe les règles. Et il fixera le prix le plus bas."
+    }
+   ]
+  },
+  {
+   "lieu": "Bureau du directeur",
+   "decor": "directeur",
+   "perso": "directeur",
+   "titre": "Les contreparties",
+   "situation": "Un sponsor ne donne pas d'argent pour nos beaux yeux. Il faut lui offrir quelque chose en échange. Faites-moi la liste.",
+   "question": "Que peut offrir le club à un sponsor ?",
+   "coach": "Les contreparties, c'est l'inventaire du club : visibilité (maillot, panneaux, réseaux), relations publiques (loges, invitations), présence des joueurs et accès au réseau des partenaires.",
+   "choix": [
+    {
+     "t": "De la visibilité (maillot, panneaux, réseaux sociaux), des invitations en loge, des actions avec les joueurs et l'accès au club des partenaires.",
+     "pts": 100,
+     "fb": "Inventaire complet : visibilité, relations publiques, joueurs et réseau d'affaires."
+    },
+    {
+     "t": "Le logo sur le maillot et sur les panneaux du stade.",
+     "pts": 60,
+     "fb": "La base de la visibilité, mais vous oubliez tout ce qui crée de la relation."
+    },
+    {
+     "t": "Des places gratuites pour tous les salariés à chaque match.",
+     "pts": 30,
+     "fb": "C'est une contrepartie, mais seule elle ne justifie pas un gros budget."
+    },
+    {
+     "t": "Un maillot dédicacé, et c'est déjà beaucoup.",
+     "pts": 0,
+     "fb": "Un cadeau sympa, pas un partenariat."
+    },
+    {
+     "t": "La garantie que le club gagnera le championnat.",
+     "pts": -20,
+     "fb": "Ne jamais promettre ce qu'on ne maîtrise pas : le résultat sportif n'est pas une contrepartie."
+    }
+   ]
+  },
+  {
+   "lieu": "Salle tactique",
+   "decor": "tactique",
+   "perso": "directeur",
+   "titre": "Le plan de jeu",
+   "situation": "Bienvenue en salle tactique. Le tableau est vide. 80 000 € à trouver : qui allez-vous appeler ?",
+   "question": "Comment choisissez-vous les entreprises à démarcher ?",
+   "coach": "Avant de démarcher, on cible. Un bon prospect a un besoin (visibilité, recrutement, image) que le club peut satisfaire, et les moyens de payer.",
+   "choix": [
+    {
+     "t": "Je liste les entreprises du territoire proches des valeurs du club, je vérifie leur santé et leurs besoins, puis je priorise les 10 meilleures.",
+     "pts": 100,
+     "fb": "Ciblé, qualifié, priorisé : c'est un vrai plan de jeu."
+    },
+    {
+     "t": "Je vise les entreprises qui sponsorisent déjà d'autres clubs ou événements sportifs de la région.",
+     "pts": 60,
+     "fb": "Bonne piste, elles croient au sport. Mais sans analyser leurs besoins, vous jouez à l'aveugle."
+    },
+    {
+     "t": "Je vise directement les grandes marques nationales : plus elles sont grosses, plus elles peuvent payer.",
+     "pts": 30,
+     "fb": "Ça fait rêver, mais elles sont très sollicitées et loin du club. Peu de chances de réussite."
+    },
+    {
+     "t": "Je prends l'annuaire et j'appelle tout le monde par ordre alphabétique.",
+     "pts": 0,
+     "fb": "Beaucoup d'énergie, aucune stratégie. C'est courir partout sans le ballon."
+    },
+    {
+     "t": "Je poste sur les réseaux : « Club cherche sponsor, contactez-nous ».",
+     "pts": -20,
+     "fb": "On attend que le ballon arrive tout seul, et le club passe pour désespéré."
+    }
+   ]
+  },
+  {
+   "lieu": "Salle tactique",
+   "decor": "tactique",
+   "perso": "directeur",
+   "titre": "Étudier l'adversaire",
+   "situation": "Le Garage Mercier est en tête de liste : 45 salariés, une deuxième concession qui vient d'ouvrir. Avant un match, on regarde la vidéo de l'adversaire. Ici, c'est pareil.",
+   "question": "Que faites-vous avant de les contacter ?",
+   "coach": "Se renseigner sur le prospect, c'est préparer son accroche : son actualité, ses projets, ses difficultés et le nom du décideur.",
+   "choix": [
+    {
+     "t": "Je regarde leur site et leurs réseaux, leur actualité (nouvelle concession, recrutements), je trouve le nom du décideur et je prépare une accroche sur leurs besoins.",
+     "pts": 100,
+     "fb": "Vous connaissez l'adversaire par cœur : l'accroche sera personnalisée."
+    },
+    {
+     "t": "Je cherche le nom et le numéro direct du patron.",
+     "pts": 60,
+     "fb": "Indispensable, mais sans connaître son actualité, vous n'aurez rien d'intéressant à lui dire."
+    },
+    {
+     "t": "Je regarde juste combien de salariés ils ont.",
+     "pts": 30,
+     "fb": "Une info utile, mais bien trop maigre pour préparer un rendez-vous."
+    },
+    {
+     "t": "Rien : je préfère découvrir l'entreprise pendant l'appel.",
+     "pts": 0,
+     "fb": "Improviser face à un décideur, c'est entrer sur le terrain sans échauffement."
+    },
+    {
+     "t": "J'appelle un salarié que je connais pour savoir ce que le patron pense des clubs de foot, et je le cite pendant l'appel.",
+     "pts": -20,
+     "fb": "Utiliser des confidences d'un salarié peut le mettre en difficulté et vous décrédibiliser."
+    }
+   ]
+  },
+  {
+   "lieu": "Le standard",
+   "decor": "standard",
+   "perso": "coach",
+   "titre": "Le premier contact",
+   "situation": "Vous êtes à votre bureau, le téléphone devant vous, le numéro du Garage Mercier sur l'écran. C'est le moment de lancer l'action.",
+   "question": "Comment lancez-vous le premier contact ?",
+   "coach": "Le premier contact a un seul objectif : décrocher un rendez-vous. On accroche sur l'actualité du prospect, pas sur les besoins du club.",
+   "choix": [
+    {
+     "t": "Appel préparé : je me présente, je parle de leur nouvelle concession, j'explique en une phrase ce que le club peut leur apporter et je demande un rendez-vous de 20 minutes.",
+     "pts": 100,
+     "fb": "Accroche personnalisée et objectif clair : obtenir le rendez-vous, pas vendre au téléphone."
+    },
+    {
+     "t": "Un mail personnalisé avec la plaquette du club, puis une relance par téléphone deux jours après.",
+     "pts": 60,
+     "fb": "Propre et pro. Mais le mail seul se perd souvent : c'est la relance qui fait la différence."
+    },
+    {
+     "t": "J'appelle et je donne tout de suite les tarifs des packs sponsoring pour gagner du temps.",
+     "pts": 30,
+     "fb": "Parler prix avant d'avoir créé l'envie, c'est frapper au but depuis le rond central."
+    },
+    {
+     "t": "J'envoie le même mail type à 200 entreprises, tout le monde en copie.",
+     "pts": 0,
+     "fb": "Impersonnel, et les adresses de tout le monde sont exposées. Direction la corbeille."
+    },
+    {
+     "t": "Je débarque au garage sans prévenir, le samedi en plein rush.",
+     "pts": -20,
+     "fb": "Mauvais timing, aucun rendez-vous : vous dérangez au lieu d'intéresser."
+    }
+   ]
+  },
+  {
+   "lieu": "Le standard",
+   "decor": "standard",
+   "perso": "standardiste",
+   "titre": "Le barrage",
+   "situation": "« Garage Mercier, bonjour. M. Mercier est en rendez-vous. C'est à quel sujet ? »",
+   "question": "Comment passez-vous le barrage de la standardiste ?",
+   "coach": "La personne de l'accueil est une alliée, pas un obstacle. Courtoisie, sujet clair et valorisant, et on repart avec un créneau ou un contact direct.",
+   "choix": [
+    {
+     "t": "Je me présente poliment, j'explique en une phrase que c'est un projet de partenariat lié à la nouvelle concession, et je demande quand je peux le joindre. Je note son prénom.",
+     "pts": 100,
+     "fb": "Courtois, clair, et vous repartez avec un créneau et une alliée."
+    },
+    {
+     "t": "Je demande l'adresse mail de M. Mercier pour lui écrire directement.",
+     "pts": 60,
+     "fb": "Ça peut marcher, mais vous laissez passer l'occasion de fixer un créneau d'appel."
+    },
+    {
+     "t": "« C'est personnel. » pour qu'elle me le passe plus vite.",
+     "pts": 30,
+     "fb": "Petit mensonge, gros risque : quand il découvrira le vrai sujet, la confiance est entamée."
+    },
+    {
+     "t": "Je raccroche et je rappellerai un jour, peut-être.",
+     "pts": 0,
+     "fb": "Sans date de rappel, le prospect sort de votre radar."
+    },
+    {
+     "t": "J'insiste lourdement : « Passez-le-moi, c'est urgent, je suis joueur pro ! »",
+     "pts": -20,
+     "fb": "Arrogance au standard = fiche barrée. Elle en parlera à son patron."
+    }
+   ]
+  },
+  {
+   "lieu": "Le standard",
+   "decor": "standard",
+   "perso": "mercier",
+   "titre": "L'objection au téléphone",
+   "situation": "Vous rappelez à l'heure convenue. M. Mercier décroche : « Écoutez, envoyez-moi une plaquette par mail, je regarderai. »",
+   "question": "Que répondez-vous ?",
+   "coach": "« Envoyez-moi une plaquette » est souvent une façon polie de raccrocher. On accepte, mais on obtient un rendez-vous ou un rappel daté.",
+   "choix": [
+    {
+     "t": "« Avec plaisir. Pour vous envoyer quelque chose d'adapté, j'ai besoin de mieux connaître vos projets : 20 minutes jeudi ou vendredi, qu'est-ce qui vous arrange ? »",
+     "pts": 100,
+     "fb": "Vous transformez l'objection en rendez-vous, avec une alternative de dates."
+    },
+    {
+     "t": "« Bien sûr, je vous l'envoie et je vous rappelle mardi pour en parler. »",
+     "pts": 60,
+     "fb": "Correct : vous gardez la main avec un rappel daté. Le rendez-vous aurait été mieux."
+    },
+    {
+     "t": "« D'accord, je vous envoie ça. Bonne journée ! »",
+     "pts": 30,
+     "fb": "La plaquette finira dans les mails non lus. Aucune suite prévue."
+    },
+    {
+     "t": "Je lui lis toute la plaquette au téléphone pendant dix minutes.",
+     "pts": 0,
+     "fb": "Il voulait raccourcir l'appel, vous l'allongez. Il ne décrochera plus."
+    },
+    {
+     "t": "« Si vous ne prenez pas le temps de m'écouter, tant pis pour vous. »",
+     "pts": -20,
+     "fb": "Carton rouge : le prospect ne vous rappellera jamais."
+    }
+   ]
+  },
+  {
+   "lieu": "Le standard",
+   "decor": "standard",
+   "perso": "coach",
+   "titre": "Verrouiller le rendez-vous",
+   "situation": "Rendez-vous obtenu : jeudi 14 h, au garage. Vous raccrochez, le cœur à 180. Et maintenant ?",
+   "question": "Que faites-vous juste après l'appel ?",
+   "coach": "Un rendez-vous se confirme par écrit : date, heure, lieu, durée, objet. Ça montre votre sérieux et ça évite les oublis.",
+   "choix": [
+    {
+     "t": "J'envoie un mail de remerciement qui confirme la date, l'heure, le lieu, la durée et l'objet du rendez-vous, et je le mets dans mon agenda.",
+     "pts": 100,
+     "fb": "Pro et rassurant : le prospect sait exactement à quoi s'attendre."
+    },
+    {
+     "t": "Je note le rendez-vous dans mon agenda.",
+     "pts": 60,
+     "fb": "Vous ne l'oublierez pas, mais lui peut-être. Un mail de confirmation sécurise tout."
+    },
+    {
+     "t": "J'en parle à mes coéquipiers à l'entraînement.",
+     "pts": 30,
+     "fb": "Partager, c'est bien. Mais rien n'est sécurisé auprès du prospect."
+    },
+    {
+     "t": "Rien : il a dit oui, c'est bon.",
+     "pts": 0,
+     "fb": "Un rendez-vous non confirmé est un rendez-vous fragile."
+    },
+    {
+     "t": "J'annonce sur les réseaux que le Garage Mercier va devenir notre sponsor.",
+     "pts": -20,
+     "fb": "Annoncer avant même le rendez-vous : le prospect peut tout annuler."
+    }
+   ]
+  },
+  {
+   "lieu": "En route vers le garage",
+   "decor": "voiture",
+   "perso": "coach",
+   "titre": "Le sac de match",
+   "situation": "Jeudi, 13 h 30. Vous montez en voiture. Avant un match, on vérifie son sac. Avant un rendez-vous, aussi.",
+   "question": "Qu'avez-vous préparé pour le rendez-vous ?",
+   "coach": "Le dossier de partenariat se personnalise : chiffres clés du club, propositions de packs adaptées au prospect, exemples concrets d'actions et vos questions.",
+   "choix": [
+    {
+     "t": "Un dossier personnalisé au nom du garage : chiffres clés du club, deux ou trois propositions de packs, des exemples d'actions avec les joueurs et ma liste de questions.",
+     "pts": 100,
+     "fb": "Le sac est prêt : rien ne peut vous surprendre."
+    },
+    {
+     "t": "La plaquette générale du club, la même pour toutes les entreprises.",
+     "pts": 60,
+     "fb": "Ça présente le club, mais ça ne parle pas du garage."
+    },
+    {
+     "t": "Juste mon téléphone, tout est dans ma tête.",
+     "pts": 30,
+     "fb": "Risqué : sans support, vos chiffres manqueront de crédibilité."
+    },
+    {
+     "t": "Un contrat déjà rempli à 15 000 €, à faire signer en arrivant.",
+     "pts": 0,
+     "fb": "Trop tôt : vous n'avez même pas encore écouté ses besoins."
+    },
+    {
+     "t": "Rien, je verrai sur place.",
+     "pts": -20,
+     "fb": "Venir les mains vides chez un décideur, c'est perdre avant le coup d'envoi."
+    }
+   ]
+  },
+  {
+   "lieu": "En route vers le garage",
+   "decor": "voiture",
+   "perso": "gps",
+   "titre": "Le jour J",
+   "situation": "Arrivée prévue à 13 h 52. Vous vous regardez dans le rétroviseur : tenue, timing, attitude, tout compte.",
+   "question": "Comment organisez-vous votre arrivée ?",
+   "coach": "La ponctualité et la tenue sont la première preuve de sérieux. Le prospect juge le club sur votre attitude avant même d'écouter votre discours.",
+   "choix": [
+    {
+     "t": "J'arrive 10 minutes en avance, tenue soignée aux couleurs du club, téléphone en silencieux, et je relis mes notes sur M. Mercier.",
+     "pts": 100,
+     "fb": "Préparé comme avant une finale : rien n'est laissé au hasard."
+    },
+    {
+     "t": "J'arrive pile à l'heure, en tenue officielle du club.",
+     "pts": 60,
+     "fb": "Pas mal, mais pile à l'heure veut dire aucune marge en cas d'imprévu."
+    },
+    {
+     "t": "J'arrive 5 minutes en retard en prévenant par SMS.",
+     "pts": 30,
+     "fb": "Prévenir, c'est bien. Être en retard au premier rendez-vous, c'est un carton jaune."
+    },
+    {
+     "t": "J'y vais en survêtement d'entraînement : il faut montrer que je suis un vrai joueur.",
+     "pts": 0,
+     "fb": "C'est un rendez-vous d'affaires : la tenue doit montrer le sérieux du club."
+    },
+    {
+     "t": "J'y vais avec six coéquipiers pour impressionner.",
+     "pts": -20,
+     "fb": "Vous débarquez en commando, le prospect se sent piégé. Un ou deux interlocuteurs suffisent."
+    }
+   ]
+  },
+  {
+   "lieu": "Showroom du Garage Mercier",
+   "decor": "showroom",
+   "perso": "mercier",
+   "titre": "La présentation",
+   "situation": "Le showroom brille. M. Mercier s'avance et vous tend la main : « Alors, qu'est-ce que le club me veut ? »",
+   "question": "Comment vous présentez-vous ?",
+   "coach": "Se présenter, c'est dire en 30 secondes qui je suis, pourquoi je suis là et ce que ça peut lui apporter. On parle de lui avant de parler de nous.",
+   "choix": [
+    {
+     "t": "Poignée de main franche, regard, sourire : « Bonjour M. Mercier, je suis joueur et ambassadeur du club, merci de me recevoir. J'ai vu votre nouvelle concession : je pense qu'on peut vous aider à vous faire connaître et à recruter. »",
+     "pts": 100,
+     "fb": "Nom, rôle, remerciement, lien avec SON entreprise : présentation complète."
+    },
+    {
+     "t": "« Bonjour M. Mercier, merci de me recevoir. Je suis joueur au club et je viens vous présenter notre offre de partenariat. »",
+     "pts": 60,
+     "fb": "Poli et clair. Il manque l'accroche sur son entreprise pour capter son attention."
+    },
+    {
+     "t": "Je raconte mon parcours de joueur pendant cinq minutes pour créer du lien.",
+     "pts": 30,
+     "fb": "Créer du lien, oui. Mais cinq minutes sur vous, ce sont cinq minutes où il ne parle pas de lui."
+    },
+    {
+     "t": "« Salut ! Le club a besoin d'argent, vous pouvez nous aider ? »",
+     "pts": 0,
+     "fb": "Tutoiement et demande d'aide : vous venez quémander, pas proposer un partenariat."
+    },
+    {
+     "t": "Je finis mon message sur mon téléphone avant de lever la tête.",
+     "pts": -20,
+     "fb": "Zéro engagement : le match est perdu avant le coup d'envoi."
+    }
+   ]
+  },
+  {
+   "lieu": "Showroom du Garage Mercier",
+   "decor": "showroom",
+   "perso": "mercier",
+   "titre": "Le brise-glace",
+   "situation": "En marchant vers son bureau, il vous lance en souriant : « Vous avez pris une sacrée raclée dimanche, hein ? »",
+   "question": "Comment réagissez-vous ?",
+   "coach": "Le brise-glace crée la relation. On reste positif, on accepte l'humour, et on ramène la conversation vers le prospect.",
+   "choix": [
+    {
+     "t": "Je souris : « On a pris une leçon, c'est vrai. On a besoin de partenaires solides pour rebondir. D'ailleurs, ce showroom est superbe, il a ouvert quand ? »",
+     "pts": 100,
+     "fb": "Humour, humilité, et vous lui donnez la parole sur son sujet préféré : son entreprise."
+    },
+    {
+     "t": "« Oui, c'était un match difficile. » et je n'en dis pas plus.",
+     "pts": 60,
+     "fb": "Correct, mais vous ne profitez pas du moment pour créer du lien."
+    },
+    {
+     "t": "Je lui explique en détail pourquoi l'arbitre nous a volés.",
+     "pts": 30,
+     "fb": "Se plaindre de l'arbitre devant un futur partenaire, ça renvoie une image négative."
+    },
+    {
+     "t": "Je ne réponds pas et je change de sujet.",
+     "pts": 0,
+     "fb": "Froid et distant : la relation démarre mal."
+    },
+    {
+     "t": "« Vous y connaissez quelque chose, au foot ? »",
+     "pts": -20,
+     "fb": "Vexer le prospect pour une blague : carton rouge direct."
+    }
+   ]
+  },
+  {
+   "lieu": "Salle de réunion",
+   "decor": "reunion",
+   "perso": "mercier",
+   "titre": "La découverte",
+   "situation": "Vous êtes assis face à lui. « Bon, je vous écoute. » Avant de dérouler votre présentation, il faut comprendre ce qu'il veut vraiment.",
+   "question": "Comment découvrez-vous ses besoins ?",
+   "coach": "La phase de découverte : questions ouvertes, écoute active et reformulation. C'est le prospect qui doit parler 70 % du temps.",
+   "choix": [
+    {
+     "t": "Je pose des questions ouvertes (« Quels sont vos projets cette année ? Qui voulez-vous toucher ? Qu'attendez-vous d'un partenariat ? »), j'écoute, je prends des notes et je reformule.",
+     "pts": 100,
+     "fb": "Questions ouvertes, écoute, reformulation : vous savez maintenant quoi lui proposer."
+    },
+    {
+     "t": "Je lui demande directement quel budget il peut consacrer au sponsoring.",
+     "pts": 60,
+     "fb": "Une info utile, mais trop tôt : d'abord ses objectifs, ensuite le budget."
+    },
+    {
+     "t": "Je pose des questions fermées : « Vous aimez le foot ? Vous voulez plus de clients ? »",
+     "pts": 30,
+     "fb": "Les questions fermées donnent des oui et des non, pas des informations."
+    },
+    {
+     "t": "Je saute cette étape et je présente directement nos packs.",
+     "pts": 0,
+     "fb": "Vous vendez sans savoir ce qu'il veut : c'est tirer au hasard."
+    },
+    {
+     "t": "Je lui coupe la parole dès qu'il commence à parler de son entreprise.",
+     "pts": -20,
+     "fb": "Ne pas écouter le prospect, c'est le perdre."
+    }
+   ]
+  },
+  {
+   "lieu": "Salle de réunion",
+   "decor": "reunion",
+   "perso": "mercier",
+   "titre": "L'argumentaire",
+   "situation": "Il croise les bras : « Je reçois trois demandes comme la vôtre chaque mois. Pourquoi vous ? »",
+   "question": "Quel argumentaire présentez-vous ?",
+   "coach": "Un argumentaire efficace suit le schéma Besoin, Solution, Preuve. Chaque contrepartie doit répondre à un objectif du prospect, chiffres à l'appui.",
+   "choix": [
+    {
+     "t": "Je reprends ses besoins (faire connaître la nouvelle concession, recruter des mécaniciens) et je montre ce que le club apporte, chiffres à l'appui : affluence, abonnés sur les réseaux, journée de recrutement avec les joueurs au garage.",
+     "pts": 100,
+     "fb": "Besoin, solution, preuve : vous parlez de son business, pas du vôtre."
+    },
+    {
+     "t": "Je présente nos trois packs (Bronze, Argent, Or) et toutes leurs contreparties en détail.",
+     "pts": 60,
+     "fb": "Structuré, mais centré sur votre catalogue. Reliez d'abord chaque contrepartie à son besoin."
+    },
+    {
+     "t": "Je raconte l'histoire du club, ses titres et ses valeurs.",
+     "pts": 30,
+     "fb": "Ça crée de l'émotion, mais ça ne répond pas à sa question : qu'est-ce que j'y gagne ?"
+    },
+    {
+     "t": "J'explique que sans sponsor, le club risque de descendre.",
+     "pts": 0,
+     "fb": "Argument de pitié : un sponsor investit dans un projet qui gagne, pas dans un problème."
+    },
+    {
+     "t": "Je lui dis que son concurrent est déjà intéressé, même si c'est faux.",
+     "pts": -20,
+     "fb": "Le bluff détruit la confiance pour toujours s'il le découvre. Jamais de faux arguments."
+    }
+   ]
+  },
+  {
+   "lieu": "Bureau de M. Mercier",
+   "decor": "prospect",
+   "perso": "mercier",
+   "titre": "L'objection prix",
+   "situation": "Il pose votre proposition sur son bureau : « C'est intéressant. Mais 15 000 € la saison, c'est trop cher pour nous. »",
+   "question": "Comment répondez-vous à cette objection ?",
+   "coach": "Une objection n'est pas un refus, c'est une demande d'information. On reformule, on questionne, puis on propose une alternative. On ne cède rien sans contrepartie.",
+   "choix": [
+    {
+     "t": "« Je comprends. Quel budget aviez-vous en tête ? » Puis je propose une formule adaptée (moins de visibilité, ou un paiement en deux fois) sans brader la valeur.",
+     "pts": 100,
+     "fb": "Écouter, questionner, adapter : on ajuste le contenu, pas seulement le prix."
+    },
+    {
+     "t": "Je rappelle tous les avantages du pack pour justifier le prix.",
+     "pts": 60,
+     "fb": "Défendre la valeur, c'est bien. Mais sans écouter son budget, vous risquez de le perdre."
+    },
+    {
+     "t": "Je propose tout de suite 30 % de remise.",
+     "pts": 30,
+     "fb": "Vous lâchez du terrain sans rien obtenir en échange, et votre prix de départ paraît gonflé."
+    },
+    {
+     "t": "Je réponds qu'il n'y a rien à négocier : c'est le tarif.",
+     "pts": 0,
+     "fb": "Trop rigide : la négociation fait partie du jeu. Vous laissez filer le partenaire."
+    },
+    {
+     "t": "Je me vexe : « Si vous ne croyez pas au club, tant pis pour vous. »",
+     "pts": -20,
+     "fb": "Carton rouge : une objection n'est jamais une attaque personnelle."
+    }
+   ]
+  },
+  {
+   "lieu": "Bureau de M. Mercier",
+   "decor": "prospect",
+   "perso": "mercier",
+   "titre": "« Je vais réfléchir »",
+   "situation": "Vous êtes tombés d'accord sur une formule à 10 000 €. Il se cale dans son fauteuil : « Bon. Je vais réfléchir et en parler à mon associé. »",
+   "question": "Comment gérez-vous ce moment ?",
+   "coach": "« Je vais réfléchir » cache souvent un frein. On le fait exprimer, on y répond, et on fixe une prochaine étape datée, idéalement avec le décideur manquant.",
+   "choix": [
+    {
+     "t": "« Bien sûr. Y a-t-il un point qui vous fait hésiter ? » Puis je propose de revenir présenter le projet à son associé, avec une date précise.",
+     "pts": 100,
+     "fb": "Vous identifiez le frein et vous gardez la main avec une prochaine étape datée."
+    },
+    {
+     "t": "« Très bien, je vous rappelle la semaine prochaine. »",
+     "pts": 60,
+     "fb": "Vous gardez le contact, mais sans connaître le frein ni impliquer l'associé."
+    },
+    {
+     "t": "« Prenez tout votre temps, revenez vers moi quand vous voulez. »",
+     "pts": 30,
+     "fb": "Trop passif : sans date, le dossier risque de dormir dans un tiroir."
+    },
+    {
+     "t": "« Il faut signer aujourd'hui, sinon l'offre n'est plus valable. »",
+     "pts": 0,
+     "fb": "La fausse urgence met la pression et abîme la relation."
+    },
+    {
+     "t": "Je soupire et je range mes affaires sans rien dire.",
+     "pts": -20,
+     "fb": "Vous montrez votre agacement : c'est le meilleur moyen de tout perdre."
+    }
+   ]
+  },
+  {
+   "lieu": "Salon VIP du stade",
+   "decor": "vip",
+   "perso": "mercier",
+   "titre": "La signature",
+   "situation": "Deux semaines plus tard, l'associé est convaincu. Vous recevez M. Mercier dans le salon VIP du stade. « Bon, on fait comment maintenant ? »",
+   "question": "Comment concluez-vous ?",
+   "coach": "Conclure, c'est formaliser : récapituler, écrire, signer. Un contrat précise les contreparties, les montants, les dates et les engagements de chacun.",
+   "choix": [
+    {
+     "t": "Je récapitule l'accord à voix haute, je présente le contrat écrit avec contreparties, montants et dates, je le fais relire, puis on signe ensemble devant le directeur.",
+     "pts": 100,
+     "fb": "Récap, écrit, relecture, signature : un contrat solide comme une défense à cinq."
+    },
+    {
+     "t": "Je lui fais signer le contrat type du club tout de suite.",
+     "pts": 60,
+     "fb": "Efficace, mais sans récapitulatif ni relecture, les malentendus arrivent vite."
+    },
+    {
+     "t": "Je lui dis que je reviens vers lui « un de ces jours » avec un contrat.",
+     "pts": 30,
+     "fb": "Le prospect est chaud maintenant : chaque jour d'attente refroidit l'accord."
+    },
+    {
+     "t": "On se tape dans la main et on s'arrange à l'oral.",
+     "pts": 0,
+     "fb": "Un accord oral s'oublie et se conteste. Sans contrat, pas de partenariat."
+    },
+    {
+     "t": "J'annonce « Nouveau sponsor ! » sur les réseaux avant qu'il ait signé.",
+     "pts": -20,
+     "fb": "C'est fêter un but que l'arbitre peut encore refuser."
+    }
+   ]
+  },
+  {
+   "lieu": "Salon VIP du stade",
+   "decor": "vip",
+   "perso": "directeur",
+   "titre": "Faire vivre le partenariat",
+   "situation": "Le contrat est signé, bravo ! Mais attention : un sponsor qui ne voit rien pendant la saison ne renouvelle pas. Comment on le garde ?",
+   "question": "Que faites-vous pendant la saison ?",
+   "coach": "La fidélisation commence le jour de la signature : faire vivre les contreparties, inviter, informer, faire un bilan chiffré et préparer le renouvellement tôt.",
+   "choix": [
+    {
+     "t": "Je réalise toutes les contreparties prévues, je l'invite aux matchs, je lui envoie des photos et un bilan chiffré à mi-saison, et je prépare le renouvellement trois mois avant la fin.",
+     "pts": 100,
+     "fb": "Suivi, preuves, relation : il aura envie de rester dans l'équipe."
+    },
+    {
+     "t": "Je l'invite à un match en fin de saison pour le remercier.",
+     "pts": 60,
+     "fb": "Joli geste, mais une seule fois, c'est trop peu pour fidéliser."
+    },
+    {
+     "t": "Je l'appelle seulement s'il y a un problème.",
+     "pts": 30,
+     "fb": "Sans nouvelles positives, il oubliera vite pourquoi il a signé."
+    },
+    {
+     "t": "Je ne le recontacte qu'au moment de renouveler le contrat.",
+     "pts": 0,
+     "fb": "Il se sentira utilisé : le renouvellement sera difficile."
+    },
+    {
+     "t": "J'oublie les actions joueurs promises : il ne s'en rendra pas compte.",
+     "pts": -20,
+     "fb": "Ne pas tenir ses engagements, c'est rompre le contrat et la confiance."
+    }
+   ]
+  }
+ ]
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+/* ======================================================================
+   OUTILS
+   ====================================================================== */
+const S = JSON.parse(document.getElementById('scenario').textContent);
+const N = S.etapes.length, LET = 'ABCDE';
+const COL = {bleue:'#3b82ff', rouge:'#ff4352'};
+const TEAMS = S.equipes.map(e => e.id).filter(id => COL[id]);
+const teamName = id => (S.equipes.find(e => e.id === id) || {}).nom || id;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const pcls = p => p >= 100 ? 'p100' : p >= 60 ? 'p60' : p > 0 ? 'p30' : p === 0 ? 'p0' : 'pn';
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const PERSO = {directeur:{n:'Le directeur du club', a:'DIR'}, mercier:{n:'M. Mercier', a:'GM'}, standardiste:{n:'La standardiste', a:'STD'}, coach:{n:'Votre coach', a:'CO'}, gps:{n:'GPS', a:'GPS'}};
+const perso = k => PERSO[k] || PERSO.coach;
+const levels = []; S.etapes.forEach((e, i) => { if (!i || e.lieu !== S.etapes[i-1].lieu) levels.push(i); });
+const levelOf = i => levels.filter(x => x <= i).length;
+function order(i) { const n = S.etapes[i].choix.length, a = [...Array(n).keys()]; let s = (i + 7) * 7919;
+  for (let k = n - 1; k > 0; k--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+const card = $('card');
+document.getElementById('wipeTxt').textContent = S.sigle || 'FC';
+
+/* son */
+let ac = null;
+function beep(f, d = .12, type = 'square', v = .05, delay = 0) {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t0); g.gain.setValueAtTime(v, t0); o.connect(g); g.connect(ac.destination);
+    o.start(t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.stop(t0 + d + .02); } catch (e) {}
+}
+const SND = {on: true, crowd: null, lvl: .02};
+function audioInit() {
+  if (!SND.on) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    if (!SND.crowd) { const len = ac.sampleRate * 4, buf = ac.createBuffer(2, len, ac.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); let l = 0; for (let i = 0; i < len; i++) { l = (l + .02 * (Math.random()*2 - 1)) / 1.02; d[i] = l * 3.5 * (1 + .35 * Math.sin(i / ac.sampleRate * 2.1 + ch)); } }
+      const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 650; bp.Q.value = .5;
+      const g = ac.createGain(); g.gain.value = 0; src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start(); SND.crowd = g; }
+    crowd(SND.lvl); } catch (e) {}
+}
+function crowd(v, tc = .6) { if (!SND.crowd || !ac) return; SND.crowd.gain.setTargetAtTime(SND.on ? v : 0, ac.currentTime, tc); }
+function roar(peak = .4) { crowd(peak, .15); setTimeout(() => crowd(SND.lvl, 1), 2200); }
+function ambience(key) { SND.lvl = key === 'stade' ? .14 : key === 'vestiaire' ? .05 : key === 'voiture' ? .0 : .015; crowd(SND.lvl); }
+let frVoice = null;
+function speak(txt) {
+  if (!SND.on || !window.speechSynthesis) return;
+  try { const v = speechSynthesis.getVoices(); frVoice = frVoice || v.find(x => /^fr(-|_)FR/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang));
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-FR'; if (frVoice) u.voice = frVoice; u.rate = 1.08; u.pitch = 1.05; speechSynthesis.speak(u); } catch (e) {}
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const COMM = {
+  but: ['Buuut ! Quelle action !', 'Et c’est au fond des filets !', 'Magnifique ! Le stade est debout !', 'Quelle maîtrise ! C’est le but parfait !'],
+  bien: ['Belle action, ça passe tout près !', 'Bien joué, il manquait juste la finition !'],
+  poteau: ['Sur le poteau ! Il fallait mieux viser.', 'Ohhh, ça touche le poteau !'],
+  jaune: ['Carton jaune ! L’arbitre sanctionne.', 'Avertissement ! Ça ne passe pas.'],
+  rouge: ['Carton rouge ! Expulsion directe !', 'Rouge ! L’arbitre n’a pas hésité !'],
+  temps: ['Le temps est écoulé ! Personne n’a tiré !'],
+  var: ['L’arbitre consulte la VAR…', 'Vérification VAR en cours…'],
+  serie: n => `Série de ${n} ! Ils sont intenables !`
+};
+const whistle = () => { beep(2700,.22,'sine',.07); beep(2700,.5,'sine',.07,.28); };
+const cheer = () => [523,659,784,1046].forEach((f,i) => beep(f,.25,'triangle',.06,i*.1));
+const boo = () => { beep(220,.5,'sawtooth',.05); beep(160,.6,'sawtooth',.05,.2); };
+function cardFx(kind) { const c = $('cardfx'); c.className = 'cardfx ' + kind; void c.offsetWidth; c.classList.add('go'); }
+function varFx() { const v = $('var'); v.classList.remove('go'); void v.offsetWidth; v.classList.add('go'); speak(pick(COMM.var)); beep(180, .08, 'square', .03); beep(180, .08, 'square', .03, .5); beep(180, .08, 'square', .03, 1); }
+function whoosh() { try { if (!SND.on) return; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const len = ac.sampleRate * .6, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random()*2 - 1) * Math.sin(i / len * Math.PI) * .12;
+  const s = ac.createBufferSource(); s.buffer = b; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(300, ac.currentTime); f.frequency.exponentialRampToValueAtTime(3000, ac.currentTime + .5); s.connect(f); f.connect(ac.destination); s.start(); } catch (e) {} }
+function pop(txt, sub, color) { const p = $('pop'); p.innerHTML = esc(txt) + (sub ? `<small>${esc(sub)}</small>` : ''); p.style.color = color || 'var(--lime)'; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
+function levelCard(i) { const l = $('lvl'); l.innerHTML = `<small>Niveau ${levelOf(i)} / ${levels.length}</small><b>${esc(S.etapes[i].lieu)}</b>`; l.classList.remove('go'); void l.offsetWidth; l.classList.add('go'); }
+
+/* ======================================================================
+   RÉSEAU : MQTT léger (lien public, sans compte) ou salle Claude
+   ====================================================================== */
+let BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+{ const qb = new URLSearchParams(location.search).get('broker'); if (qb && /^wss?:\/\/[^\s]+$/.test(qb)) BROKERS = [qb]; }
+const TOPIC = code => 'ypc-mission-sponsor/v2/' + code;
+function mqtt(url, onMsg, onStatus) {
+  const te = new TextEncoder(), td = new TextDecoder(), subs = new Set();
+  let ws = null, up = false, closed = false, pid = 1, ping = null, buf = new Uint8Array(0);
+  const str = s => { const b = te.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+  const len = n => { const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; o.push(d); } while (n); return o; };
+  const send = (h, body) => { if (ws && ws.readyState === 1) ws.send(new Uint8Array([h, ...len(body.length), ...body])); };
+  const sub = t => { send(0x82, [pid >> 8 & 255, pid & 255, ...str(t), 0]); pid = pid % 65000 + 1; };
+  function open() {
+    try { ws = new WebSocket(url, 'mqtt'); } catch (e) { return setTimeout(open, 3000); }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => send(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str('ms' + rid(10))]);
+    ws.onmessage = e => {
+      const a = new Uint8Array(e.data), b = new Uint8Array(buf.length + a.length); b.set(buf); b.set(a, buf.length); buf = b;
+      for (;;) {
+        if (buf.length < 2) break;
+        let m = 1, n = 0, i = 1, d;
+        do { if (i >= buf.length) return; d = buf[i++]; n += (d & 127) * m; m *= 128; } while (d & 128);
+        if (buf.length < i + n) break;
+        const h = buf[0], body = buf.slice(i, i + n); buf = buf.slice(i + n);
+        if (h === 0x20) { if (body[1] === 0) { up = true; onStatus(true); subs.forEach(sub); clearInterval(ping); ping = setInterval(() => send(0xC0, []), 25000); } }
+        else if ((h & 0xF0) === 0x30) { const tl = body[0] << 8 | body[1], q = h >> 1 & 3; let k = 2 + tl; if (q) k += 2;
+          try { onMsg(td.decode(body.slice(2, 2 + tl)), td.decode(body.slice(k))); } catch (err) {} }
+      }
+    };
+    ws.onclose = () => { const was = up; up = false; clearInterval(ping); if (was) onStatus(false); if (!closed) setTimeout(open, 2500); };
+    ws.onerror = () => {};
+  }
+  open();
+  return {
+    subscribe(t) { subs.add(t); if (up) sub(t); },
+    publish(t, payload, retain) { if (up) send(0x30 | (retain ? 1 : 0), [...str(t), ...te.encode(payload)]); },
+    up: () => up,
+    close() { closed = true; try { ws.close(); } catch (e) {} }
+  };
+}
+const inClaude = () => !!(window.claude && window.claude.use);
+
+/* ======================================================================
+   FORMATEUR : il fait tourner la partie (état de référence)
+   ====================================================================== */
+const freshTeam = () => ({ph:'attente', st:0, tot:0, used:0, ser:0, q0:0, hist:[]});
+let H = null, players = new Map(), net = null, netUp = false, room = null, lastSent = '', pubTimer = null;
+function hostLoad() {
+  H = store.get(demo ? 'ms2-demo' : 'ms2-host');
+  if (!H || !H.code || !H.teams) H = {code: rid(6), b: 0, g: rid(5), teams: {}};
+  TEAMS.forEach(t => { if (!H.teams[t]) H.teams[t] = freshTeam(); });
+}
+const hostSave = () => store.set(demo ? 'ms2-demo' : 'ms2-host', H);
+function active(team) { const now = Date.now(); return [...players.values()].filter(p => p.t === team && now - p.seen < 30000); }
+function hostPublic() {
+  const now = Date.now(), teams = {};
+  for (const t of TEAMS) { const T = H.teams[t];
+    teams[t] = {ph:T.ph, st:T.st, tot:T.tot, used:Math.round(T.used), ser:T.ser, left: T.ph === 'question' ? Math.max(0, S.temps - (now - T.q0) / 1000) : null,
+      hist:T.hist.map(h => h ? {c:h.c, p:h.p, b:h.b, s:h.s, d:h.d} : null),
+      pl: active(t).map(p => ({id:p.id, n:p.n, c: p.v && p.v.g === H.g && p.v.s === T.st && T.ph === 'question' ? p.v.c : null}))}; }
+  return {v:2, g:H.g, teams};
+}
+function broadcast(force) {
+  const st = hostPublic(), body = JSON.stringify(st);
+  if (!force && body === lastSent) return; lastSent = body;
+  if (net) net.publish(TOPIC(H.code) + '/etat', body, true);
+  if (room) room.emit('etat', st).catch(() => {});
+  if (demo) for (const f of document.querySelectorAll('#phones iframe')) if (f.contentWindow) f.contentWindow.postMessage({etat: st}, '*');
+  drawDash();
+}
+const soon = () => { clearTimeout(pubTimer); pubTimer = setTimeout(() => broadcast(), 80); };
+function onPlayer(P) {
+  if (!P || typeof P !== 'object' || typeof P.id !== 'string' || !COL[P.t]) return;
+  const old = players.get(P.id);
+  const p = {id:P.id.slice(0,20), t:P.t, n:String(P.n || 'Joueur').slice(0,18), v:P.v, nx:P.nx, seen:Date.now(),
+    vAt: old && old.v && P.v && old.v.c === P.v.c && old.v.s === P.v.s ? old.vAt : Date.now()};
+  players.set(p.id, p);
+  const T = H.teams[p.t];
+  if (p.nx && p.nx.g === H.g && p.nx.ph === T.ph && p.nx.s === T.st && ['intro','situation','reveal'].includes(T.ph)) advance(p.t);
+  if (T.ph === 'question') checkLock(p.t);
+  soon();
+}
+function advance(t) {
+  const T = H.teams[t];
+  if (T.ph === 'attente') T.ph = 'intro';
+  else if (T.ph === 'intro') T.ph = 'situation';
+  else if (T.ph === 'situation') { T.ph = 'question'; T.q0 = Date.now(); }
+  else if (T.ph === 'reveal') { if (T.st + 1 < N) { T.st++; T.ph = 'situation'; } else T.ph = 'fin'; }
+  hostSave(); soon();
+}
+function checkLock(t) {
+  const T = H.teams[t], act = active(t);
+  if (!act.length) return;
+  if (act.every(p => p.v && p.v.g === H.g && p.v.s === T.st && Number.isInteger(p.v.c))) lock(t);
+}
+function lock(t) {
+  const T = H.teams[t], e = S.etapes[T.st], d = {}, first = {};
+  for (const p of active(t)) if (p.v && p.v.g === H.g && p.v.s === T.st && Number.isInteger(p.v.c) && e.choix[p.v.c]) {
+    d[p.v.c] = (d[p.v.c] || 0) + 1; first[p.v.c] = Math.min(first[p.v.c] || Infinity, p.vAt); }
+  const keys = Object.keys(d).map(Number);
+  const c = keys.length ? keys.sort((a, b) => d[b] - d[a] || first[a] - first[b])[0] : null;
+  const s = Math.min(S.temps, (Date.now() - T.q0) / 1000);
+  const p = c == null ? 0 : e.choix[c].pts;
+  let b = p > 0 ? Math.round(S.bonusMax * (1 - s / S.temps)) : 0;
+  if (p >= 100) { T.ser++; if (T.ser >= 2) b += (S.bonusSerie || 0) * (T.ser - 1); } else T.ser = 0;
+  T.hist[T.st] = {c, p, b, s:Math.round(s), d};
+  T.tot += p + b; T.used += s; T.ph = 'reveal';
+  hostSave(); soon();
+}
+function hostTick() {
+  if (!H) return;
+  const now = Date.now();
+  if (room) for (const pr of room.peers()) { const P = pr.presence && pr.presence.ms; if (P && players.has(P.id)) players.get(P.id).seen = now; }
+  for (const t of TEAMS) { const T = H.teams[t]; if (T.ph === 'question') { if (now - T.q0 >= S.temps * 1000) lock(t); else checkLock(t); } }
+}
+function hostNet() {
+  if (demo) { netUp = true;
+    addEventListener('message', e => { const fr = [...document.querySelectorAll('#phones iframe')].some(f => f.contentWindow === e.source); if (fr && e.data && e.data.ms) onPlayer(e.data.ms); });
+    return; }
+  if (inClaude()) {
+    claude.use('room').then(r => { room = r; if (!r) return drawDash();
+      netUp = true;
+      r.onPeers(ch => { for (const pr of ch.peers) { const P = pr.presence && pr.presence.ms; if (P && !pr.sameTab) onPlayer(P); } broadcast(true); }, () => { netUp = false; drawDash(); });
+      broadcast(true); }).catch(() => drawDash());
+    return;
+  }
+  const base = TOPIC(H.code);
+  let tries = 0;
+  const go = () => {
+    net = mqtt(BROKERS[H.b % BROKERS.length], (topic, payload) => {
+      if (!topic.startsWith(base + '/j/') || !payload) return;
+      try { onPlayer(JSON.parse(payload)); } catch (e) {}
+    }, up => { netUp = up; if (up) { tries = 0; net.subscribe(base + '/j/+'); broadcast(true); } drawDash(); });
+    setTimeout(() => { if (!netUp && ++tries < BROKERS.length * 2 && !anyUp) { net.close(); H.b = (H.b + 1) % BROKERS.length; hostSave(); drawDash(); go(); } }, 9000);
+  };
+  let anyUp = false; go();
+  setInterval(() => { if (netUp) anyUp = true; }, 1000);
+}
+function hostReset() {
+  H.g = rid(5); TEAMS.forEach(t => H.teams[t] = freshTeam()); hostSave(); broadcast(true);
+}
+
+/* ---------- écran formateur ---------- */
+const linkFor = t => location.href.split('#')[0] + '#' + t + (inClaude() ? '' : '-' + H.code + '-' + H.b);
+const phaseTxt = T => T.ph === 'attente' ? 'Au vestiaire' : T.ph === 'intro' ? 'Dans le bureau du directeur' : T.ph === 'fin' ? 'Match terminé' :
+  'Q' + (T.st+1) + ' · ' + S.etapes[T.st].lieu + (T.ph === 'question' ? ' · vote en cours' : T.ph === 'reveal' ? ' · verdict' : ' · lit la situation');
+let confirmReset = false, dashHtml = '';
+function drawDash() {
+  if (view !== 'formateur' || !H) return;
+  const st = hostPublic(), sc = TEAMS.map(t => st.teams[t].tot);
+  $('hLs').textContent = sc[0]; $('hRs').textContent = sc[1];
+  const both = TEAMS.every(t => st.teams[t].ph === 'fin');
+  const lefts = TEAMS.map(t => st.teams[t].left).filter(x => x != null);
+  $('clock').textContent = lefts.length ? fmt(Math.ceil(Math.min(...lefts))) : both ? 'FIN' : '--';
+  $('clock').classList.toggle('hot', lefts.length > 0 && Math.min(...lefts) <= 10);
+  $('hStep').textContent = both ? 'Match terminé' : 'Écran formateur';
+  let h = '';
+  if (both) { const w = sc[0] !== sc[1] ? (sc[0] > sc[1] ? 0 : 1) : (st.teams[TEAMS[0]].used <= st.teams[TEAMS[1]].used ? 0 : 1);
+    h += `<div class="win"><p class="who" style="justify-content:center;color:${COL[TEAMS[w]]}">${sc[0] === sc[1] ? 'Égalité aux points, départagée au temps' : 'Victoire'}</p><div class="big" style="color:${COL[TEAMS[w]]}">${esc(teamName(TEAMS[w]))}</div><p class="say">${sc[w]} points contre ${sc[1-w]}.</p></div>`; }
+  h += TEAMS.map((t, i) => { const T = st.teams[t];
+    return `<article class="tcard" style="--c:${COL[t]}"><h3>${esc(teamName(t))}<span class="hint">${T.pl.length} joueur${T.pl.length > 1 ? 's' : ''} connecté${T.pl.length > 1 ? 's' : ''}</span></h3>
+      <p class="hint" style="margin:4px 0 0">${esc(phaseTxt(T))}${T.ser >= 2 ? ' · <span class="streak">série x' + T.ser + '</span>' : ''}</p>
+      <div class="kpi"><div><span>Score</span><b>${T.tot}</b></div><div><span>Chrono</span><b data-clk="${t}">--</b></div><div><span>Temps cumulé</span><b>${fmt(T.used)}</b></div></div>
+      <div class="roster">${T.pl.map(p => `<span class="${p.c != null ? 'ok' : ''}" style="--tc:${COL[t]}">${esc(p.n)}${T.ph === 'question' ? (p.c != null ? ' · a voté' : ' · réfléchit') : ''}</span>`).join('') || '<span>Personne pour l’instant</span>'}</div>
+      <div class="dots">${S.etapes.map((e, k) => { const v = T.hist[k]; const tot = v ? v.p + v.b : null;
+        const bg = !v ? '' : v.p >= 100 ? 'var(--lime)' : v.p >= 60 ? '#7fd07a' : v.p > 0 ? '#e6c35a' : v.p === 0 ? '#5b6b62' : '#ff4352';
+        return `<span title="${esc(e.titre)}" class="${T.st === k && T.ph !== 'fin' && T.ph !== 'attente' && !v ? 'now' : ''}" style="${bg ? 'background:' + bg : ''}">${v ? tot : k+1}</span>`; }).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-skip="${t}" ${['intro','situation','question','reveal'].includes(T.ph) ? '' : 'disabled'}>Forcer la suite</button></div></article>`; }).join('');
+  if (demo) h += `<div class="panel"><div class="row" style="justify-content:space-between"><span class="say" style="flex:1 1 300px">Mode démo : 3 téléphones par équipe sont simulés ci-dessous. Clique dans chacun pour voter, comme le feront tes joueurs chez eux.</span>
+    <span class="row"><button class="btn ghost sm" id="reset">${confirmReset ? 'Confirmer : tout remettre à zéro ?' : 'Nouvelle partie'}</button><button class="btn" id="kick" ${TEAMS.some(t => st.teams[t].ph === 'attente') ? '' : 'disabled'}>Coup d'envoi</button></span></div></div>`;
+  else h += `<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Liens à envoyer dans le chat Teams de chaque équipe</h3>
+      <span class="net ${netUp ? 'on' : ''}"><i></i>${netUp ? 'Connecté au direct' : 'Connexion au direct…'}</span></div>
+    <div class="links">${TEAMS.map(t => `<div><b style="color:${COL[t]}">${esc(teamName(t))}</b><code>${esc(linkFor(t))}</code><div class="row"><button class="btn sm" data-copy="${t}">Copier le lien</button><a class="btn ghost sm" href="${esc(linkFor(t))}" target="_blank" rel="noopener">Tester</a></div></div>`).join('')}</div>
+    <div class="row" style="margin-top:12px;justify-content:space-between"><span class="hint">Garde cet écran ouvert pendant toute la partie : c'est lui qui arbitre.</span>
+    <span class="row"><button class="btn ghost sm" id="reset">${confirmReset ? 'Confirmer : tout remettre à zéro ?' : 'Nouvelle partie'}</button><button class="btn" id="kick" ${TEAMS.some(t => st.teams[t].ph === 'attente') ? '' : 'disabled'}>Coup d'envoi</button></span></div></div>`;
+  const dash = $('dash');
+  if (h !== dashHtml) { dashHtml = h; const y = dash.scrollTop; dash.innerHTML = h; dash.scrollTop = y; }
+  for (const el of dash.querySelectorAll('[data-clk]')) { const T = st.teams[el.dataset.clk]; el.textContent = T && T.left != null ? fmt(Math.ceil(T.left)) : '--'; }
+}
+$('dash').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.id === 'kick') { whistle(); TEAMS.forEach(t => { if (H.teams[t].ph === 'attente') H.teams[t].ph = 'intro'; }); hostSave(); broadcast(); }
+  else if (b.id === 'reset') { if (confirmReset) { confirmReset = false; hostReset(); } else { confirmReset = true; drawDash(); setTimeout(() => { confirmReset = false; drawDash(); }, 4000); } }
+  else if (b.dataset.skip) { const T = H.teams[b.dataset.skip]; if (T.ph === 'question') lock(b.dataset.skip); else advance(b.dataset.skip); }
+  else if (b.dataset.copy) { const u = linkFor(b.dataset.copy); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = 'Copié !'; }, () => { b.textContent = 'Copie impossible : sélectionne le lien'; }); setTimeout(drawDash, 1800); }
+});
+
+/* ======================================================================
+   JOUEUR : vote depuis son téléphone
+   ====================================================================== */
+const DEMO_NAMES = {bleue:['Karim','Léo','Moussa'], rouge:['Yanis','Théo','Samir']};
+let pdemo = false, me = null, ST = null, stAt = 0, sig = '', seenRev = {}, pnet = null, pUp = false;
+function playerStart(team, code, b) {
+  const sk = 'ms2-joueur' + (code && code.startsWith('demo') ? '-' + team + code : ''), saved = store.get(sk) || {};
+  me = {id: saved.id || rid(8), n: saved.n || '', t: team, v: null, nx: null, sk};
+  store.set(sk, {id: me.id, n: me.n});
+  document.documentElement.style.setProperty('--tc', COL[team]);
+  $('hud').hidden = false; $('hL').style.background = COL[team]; $('hLn').textContent = teamName(team); $('hRn').textContent = 'Question';
+  if (code && code.startsWith('demo') && window.parent !== window) {
+    pdemo = true; pUp = true;
+    me.n = (DEMO_NAMES[team] || [])[(+code.slice(4) || 1) - 1] || 'Joueur';
+    addEventListener('message', e => { if (e.source === window.parent && e.data && e.data.etat) onState(e.data.etat); });
+    setTimeout(sendMe, 300);
+  } else if (inClaude()) {
+    claude.use('room').then(r => { room = r; if (!r) return renderPlayer(true);
+      pUp = true; r.on('etat', m => onState(m.data)); sendMe(); renderPlayer(true); }).catch(() => renderPlayer(true));
+  } else if (code) {
+    const base = TOPIC(code);
+    pnet = mqtt(BROKERS[(+b || 0) % BROKERS.length], (topic, payload) => { if (topic === base + '/etat' && payload) { try { onState(JSON.parse(payload)); } catch (e) {} } },
+      up => { pUp = up; if (up) { pnet.subscribe(base + '/etat'); sendMe(); } renderPlayer(true); });
+    me.base = base;
+    addEventListener('pagehide', () => { if (pnet) pnet.publish(base + '/j/' + me.id, '', true); });
+  }
+  setInterval(() => { if (me.n) sendMe(); }, 10000);
+  { const pref = store.get('ms2-son'); SND.on = pdemo ? (team === TEAMS[0] && code === 'demo1') : pref !== false; } sndUi();
+  renderPlayer(true);
+}
+function sendMe() {
+  if (!me || !me.n) return;
+  const P = {id: me.id, n: me.n, t: me.t, v: me.v, nx: me.nx, at: Date.now()};
+  if (pnet) pnet.publish(me.base + '/j/' + me.id, JSON.stringify(P), true);
+  if (room) room.presence({ms: P}).catch(() => {});
+  if (pdemo) window.parent.postMessage({ms: P}, '*');
+}
+function onState(st) {
+  if (!st || st.v !== 2 || !st.teams || !st.teams[me.t]) return;
+  ST = st; stAt = performance.now();
+  renderPlayer(false);
+}
+const myT = () => ST && ST.teams[me.t];
+function renderPlayer(force) {
+  const T = myT();
+  if (T) { $('hLs').textContent = T.tot; $('hRs').textContent = T.ph === 'attente' || T.ph === 'intro' ? '-' : (Math.min(T.st + 1, N)) + '/' + N;
+    $('hStep').innerHTML = T.ph === 'fin' ? 'Match terminé' : T.ph === 'attente' ? 'Avant-match' : T.ph === 'intro' ? 'Accueil' : `Niveau ${levelOf(T.st)}/${levels.length}${T.ser >= 2 ? ' · <span class="streak">série x' + T.ser + '</span>' : ''}`; }
+  const key = !me.n ? 'nom' : !T ? 'wait' + pUp : [T.ph, T.st, T.ph === 'question' ? JSON.stringify(T.pl) + me.v?.c : T.ph === 'attente' ? T.pl.map(p => p.n).join() : T.ph === 'fin' ? JSON.stringify(Object.values(ST.teams).map(x => x.ph + x.tot)) : ''].join('|');
+  if (!force && key === sig) return;
+  const prev = sig; sig = key;
+  // effets à l'entrée d'une nouvelle phase
+  if (T && prev.split('|')[0] + prev.split('|')[1] !== T.ph + T.st) enterPhase(T);
+  let h = '';
+  if (!me.n) {
+    h = `<p class="who">${esc(teamName(me.t))}</p><h1>${esc(S.titre)}</h1><p class="say">${esc(S.sousTitre)}</p>
+      <form id="nameForm"><label class="hint" for="nm">Ton prénom (visible par ton équipe)</label><input class="name" id="nm" maxlength="18" autocomplete="given-name" required>
+      <div class="act"><button class="btn">Rejoindre l'équipe</button></div></form>`;
+  } else if (!T) {
+    h = `<p class="who">${esc(teamName(me.t))} · ${esc(me.n)}</p><h2>${pUp ? 'En attente de l’écran du formateur…' : 'Connexion au stade…'}</h2>
+      <p class="hint">${me.base || room ? 'Dès que le formateur a ouvert son écran, la partie apparaît ici.' : 'Ce lien est incomplet : demande au formateur le lien de ton équipe.'}</p>`;
+  } else if (T.ph === 'attente') {
+    h = `<p class="who">${esc(teamName(me.t))} · ${esc(me.n)}</p><h2>Au vestiaire</h2><p class="say">Le formateur va siffler le coup d'envoi. Ton équipe :</p>
+      <div class="roster">${T.pl.map(p => `<span class="${p.id === me.id ? 'ok' : ''}">${esc(p.n)}</span>`).join('')}</div>
+      <p class="hint">Chacun vote sur son téléphone. Quand tout le monde a voté, la réponse majoritaire est verrouillée. Parlez-vous dans Teams !</p>`;
+  } else if (T.ph === 'intro') {
+    h = dialog(S.accueil.perso, S.accueil.texte) + `<div class="act"><button class="btn" data-nx>On y va !</button></div>`;
+  } else if (T.ph === 'situation') {
+    const e = S.etapes[T.st];
+    h = `<p class="hint" style="margin:0 0 4px">Question ${T.st+1} / ${N} · ${esc(e.titre)}</p>` + dialog(e.perso, e.situation) +
+      `<div class="act"><span class="hint">Lisez la situation ensemble. Le chrono démarre au coup d'envoi.</span><button class="btn" data-nx>Coup d'envoi</button></div>`;
+  } else if (T.ph === 'question') {
+    const e = S.etapes[T.st], myC = me.v && me.v.s === T.st && me.v.g === ST.g ? me.v.c : null;
+    const voted = T.pl.filter(p => p.c != null).length;
+    h = `<p class="who"><span class="av">Q${T.st+1}</span>${esc(e.titre)}</p><h2>${esc(e.question)}</h2><ol class="ch">${order(T.st).map((ci, k) =>
+      `<li><button data-c="${ci}" class="${myC === ci ? 'mine' : ''}"><span class="l">${LET[k]}</span><span>${esc(e.choix[ci].t)}</span><span></span>
+        <span class="vt">${T.pl.filter(p => p.c === ci).map(p => `<i class="${p.id === me.id ? 'me' : ''}">${esc(p.n)}</i>`).join('')}</span></button></li>`).join('')}</ol>
+      <p class="hint">${voted} / ${T.pl.length} ont voté. ${myC == null ? 'À toi de voter !' : 'Tu peux changer ton vote tant que tout le monde n’a pas voté.'}</p>`;
+  } else if (T.ph === 'reveal') {
+    const e = S.etapes[T.st], r = T.hist[T.st] || {}, best = Math.max(...e.choix.map(c => c.pts));
+    h = `<p class="who"><span class="av">Q${T.st+1}</span>Verdict de l'arbitre</p><div class="res">
+      <div>Réponse<b>${r.p > 0 ? '+' : ''}${r.p}</b></div><div>Bonus<b>+${r.b}</b></div><div>Temps<b>${r.c == null ? 'Hors délai' : r.s + ' s'}</b></div></div>
+      <ol class="ch">${order(T.st).map((ci, k) => { const c = e.choix[ci], n = r.d && r.d[ci] || 0;
+        return `<li><button disabled class="${c.pts === best ? 'best' : ''} ${r.c === ci ? 'mine' : ''}"><span class="l">${LET[k]}</span><span>${esc(c.t)}</span><span class="pill ${pcls(c.pts)}">${c.pts > 0 ? '+' : ''}${c.pts}</span>
+          ${r.c === ci || c.pts === best ? `<span class="fb">${r.c === ci ? 'Choix de l’équipe' + (n ? ' (' + n + ' vote' + (n > 1 ? 's' : '') + ')' : '') + '. ' : ''}${esc(c.fb)}</span>` : n ? `<span class="fb">${n} vote${n > 1 ? 's' : ''}</span>` : ''}</button></li>`; }).join('')}</ol>
+      <div class="coach"><strong>Le mot du coach.</strong> ${esc(e.coach)}</div>
+      <div class="act"><button class="btn" data-nx>${T.st + 1 < N ? 'Question suivante' : 'Coup de sifflet final'}</button></div>`;
+  } else {
+    const max = S.etapes.length * (100 + S.bonusMax / 2), ratio = T.tot / max;
+    const title = ratio >= .8 ? 'Ballon d’or du sponsoring' : ratio >= .6 ? 'Titulaire indiscutable' : ratio >= .4 ? 'Remplaçant de luxe' : 'Retour au centre de formation';
+    const others = TEAMS.filter(t => t !== me.t), allDone = TEAMS.every(t => ST.teams[t].ph === 'fin');
+    let res = '';
+    if (allDone) { const o = ST.teams[others[0]], win = T.tot > o.tot || (T.tot === o.tot && T.used <= o.used);
+      res = `<h2 style="color:${win ? 'var(--lime)' : '#ff8a8a'}">${win ? 'Victoire ! La coupe est pour vous.' : 'Défaite… ' + esc(teamName(others[0])) + ' l’emporte.'}</h2><p class="say">${T.tot} points contre ${o.tot}.</p>`; }
+    else res = `<p class="hint">L'autre équipe n'a pas encore terminé. Le résultat final s'affichera ici.</p>`;
+    h = `<p class="who">${esc(teamName(me.t))} · Match terminé</p><div class="big">${T.tot} pts</div><h2>${esc(title)}</h2>${res}<p class="say">${esc(S.fin)}</p>`;
+  }
+  card.innerHTML = h; card.scrollTop = 0;
+  const tw = card.querySelector('[data-tw]'); if (tw) typewrite(tw);
+  const nm = $('nm'); if (nm && !matchMedia('(pointer:coarse)').matches) nm.focus();
+}
+function dialog(k, text) { const p = perso(k); return `<p class="who"><span class="av">${esc(p.a)}</span>${esc(p.n)}</p><p class="say" data-tw="${esc(text)}"></p>`; }
+let twTimer = null;
+function typewrite(el) {
+  clearInterval(twTimer); const full = el.dataset.tw; let i = 0; speaking = true;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = full; speaking = false; return; }
+  twTimer = setInterval(() => { i += 2; el.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(twTimer); speaking = false; } else if (i % 12 === 0) beep(320 + Math.random()*80, .03, 'square', .015); }, 22);
+  el.onclick = () => { clearInterval(twTimer); el.textContent = full; speaking = false; };
+}
+function enterPhase(T) {
+  if (['situation','question','reveal'].includes(T.ph)) { const e = S.etapes[T.st];
+    goScene(e.decor, T.ph === 'situation' ? e.perso : null, T.ph === 'situation' && levels.includes(T.st) ? () => { levelCard(T.st); speak('Niveau ' + levelOf(T.st) + ' : ' + e.lieu); } : null); }
+  if (T.ph === 'attente') goScene('vestiaire', 'coach');
+  if (T.ph === 'intro') { goScene('directeur', 'directeur'); whistle(); }
+  else if (T.ph === 'question') whistle();
+  else if (T.ph === 'reveal') { const r = T.hist[T.st]; if (!r) return;
+    varFx();
+    setTimeout(() => {
+      if (r.p >= 100) { pop('BUT !', '+' + (r.p + r.b) + ' pts' + (T.ser >= 2 ? ' · série x' + T.ser : '')); cheer(); roar(.45); speak(T.ser >= 2 ? pick(COMM.but) + ' ' + COMM.serie(T.ser) : pick(COMM.but)); }
+      else if (r.p >= 60) { pop('Belle action', '+' + (r.p + r.b) + ' pts', '#7fd07a'); beep(660,.15,'triangle',.06); beep(880,.2,'triangle',.06,.12); roar(.2); speak(pick(COMM.bien)); }
+      else if (r.p > 0) { pop('Sur le poteau', '+' + (r.p + r.b) + ' pts', '#e6c35a'); beep(440,.3,'triangle',.05); speak(pick(COMM.poteau)); }
+      else if (r.p === 0) { pop(r.c == null ? 'Temps écoulé' : 'Carton jaune', '0 pt', '#ffe14d'); if (r.c != null) cardFx('y'); boo(); speak(pick(r.c == null ? COMM.temps : COMM.jaune)); }
+      else { pop('Carton rouge', r.p + ' pts', '#ff4352'); cardFx('r'); boo(); speak(pick(COMM.rouge)); }
+      shake(r.p >= 100 ? 'jump' : r.p < 0 ? 'shake' : null); }, 1750); }
+  else if (T.ph === 'fin') { goScene('stade', 'directeur', () => { W_board(teamName(me.t).toUpperCase(), T.tot + ' points'); }); whistle(); setTimeout(() => { cheer(); roar(.5); }, 700); confetti(); if (W) W.party = true; speak('Coup de sifflet final ! ' + teamName(me.t) + ' termine avec ' + T.tot + ' points !'); }
+}
+card.addEventListener('submit', ev => { ev.preventDefault(); const v = ($('nm') || {}).value; if (!v || !v.trim()) return;
+  me.n = v.trim().slice(0, 18); store.set(me.sk, {id: me.id, n: me.n}); sendMe(); beep(880,.08); renderPlayer(true); });
+card.addEventListener('click', ev => {
+  if (!me) return; const b = ev.target.closest('button'); const T = myT(); if (!b || !T) return;
+  if (b.dataset.c != null && T.ph === 'question') { me.v = {g: ST.g, s: T.st, c: +b.dataset.c}; sendMe(); beep(660,.06);
+    for (const x of card.querySelectorAll('.ch button')) x.classList.toggle('mine', x === b); }
+  else if (b.hasAttribute('data-nx')) { me.nx = {g: ST.g, ph: T.ph, s: T.st}; sendMe(); b.disabled = true; b.textContent = 'C’est parti…'; beep(520,.08); }
+});
+
+/* ======================================================================
+   ACCUEIL ET NAVIGATION
+   ====================================================================== */
+let view = '', demo = false;
+function sndUi() { const b = $('snd'); b.hidden = !me; b.textContent = 'Son : ' + (SND.on ? 'activé' : 'coupé'); }
+$('snd').addEventListener('click', () => { SND.on = !SND.on; store.set('ms2-son', SND.on); if (SND.on) audioInit(); else { crowd(0, .1); try { speechSynthesis.cancel(); } catch (e) {} } sndUi(); });
+addEventListener('pointerdown', () => audioInit(), {once:true});
+function demoView() {
+  $('ui').classList.add('demo'); $('stage').style.display = 'none'; $('phones').hidden = false;
+  const base = location.href.split('#')[0];
+  $('phones').innerHTML = TEAMS.flatMap(t => [1,2,3].map(i => `<div class="ph"><b style="color:${COL[t]}">${esc(DEMO_NAMES[t][i-1])} · ${esc(teamName(t))}</b><div class="scr"><iframe title="Téléphone de ${esc(DEMO_NAMES[t][i-1])}" src="${esc(base)}#${t}-demo${i}"></iframe></div></div>`)).join('');
+  dashView();
+}
+function homeView() {
+  $('hud').hidden = true; $('dash').hidden = true; card.hidden = false; goScene('stade', null);
+  card.innerHTML = `<p class="who">Immersion virtuelle · escape game</p><h1>${esc(S.titre)}</h1><p class="say">${esc(S.sousTitre)}</p>
+    <p class="hint">Les joueurs reçoivent le lien de leur équipe dans le chat Teams. Le formateur ouvre son écran ici pour lancer et arbitrer la partie.</p>
+    <div class="act"><a class="btn ghost" href="#demo">Mode démo (tout sur un écran)</a><a class="btn" href="#formateur">Ouvrir l'écran formateur</a></div>`;
+}
+function dashView() {
+  if (!H) { hostLoad(); hostNet(); setInterval(() => { hostTick(); broadcast(); }, 1000); }
+  document.documentElement.style.setProperty('--tc', 'var(--lime)');
+  $('hud').hidden = false; card.hidden = true; $('dash').hidden = false;
+  $('hL').style.background = COL[TEAMS[0]]; $('hR').style.background = COL[TEAMS[1]]; $('hR').classList.remove('r');
+  $('hLn').textContent = teamName(TEAMS[0]); $('hRn').textContent = teamName(TEAMS[1]);
+  goScene('stade', null); drawDash();
+}
+function route() {
+  const h = location.hash.slice(1), m = h.match(/^(bleue|rouge)(?:-([a-z0-9]{4,12}))?(?:-(\d))?$/);
+  if (m && COL[m[1]]) { if (!me) { view = m[1]; playerStart(m[1], m[2], m[3]); } return; }
+  if (me) return;
+  if (h === 'demo') { view = 'formateur'; if (!demo) { demo = true; demoView(); } return; }
+  if (demo) return;
+  view = h === 'formateur' ? 'formateur' : '';
+  view ? dashView() : homeView();
+}
+addEventListener('hashchange', route);
+
+/* ======================================================================
+   MONDE 3D : chaque lieu est une pièce meublée, vue à la première personne
+   ====================================================================== */
+let W = null, W_board = () => {}, speaking = false, speakerOf = null;
+function init3D() {
+  if (!window.THREE || location.hash === '#demo') return;
+  const canvas = $('stage');
+  let renderer; try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'}); } catch (e) { return; }
+  const mobile = matchMedia('(pointer:coarse)').matches;
+  renderer.setPixelRatio(/-demo\d/.test(location.hash) ? 1 : Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05080a);
+  const cam = new THREE.PerspectiveCamera(62, 1, .05, 400);
+  scene.add(new THREE.HemisphereLight(0xfff4e6, 0x2a2018, .35));
+  if (THREE.RoomEnvironment) { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), .04).texture; }
+  renderer.shadowMap.enabled = !mobile; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+  /* ---- textures dessinées ---- */
+  const CT = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
+  const rep = (t, x, y) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(x, y); return t; };
+  const font = (g, px, w = 700, f = 'Oswald') => g.font = `${w} ${px}px ${f}, Impact, sans-serif`;
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x+r, y); g.arcTo(x+w, y, x+w, y+h, r); g.arcTo(x+w, y+h, x, y+h, r); g.arcTo(x, y+h, x, y, r); g.arcTo(x, y, x+w, y, r); g.closePath(); };
+  const crestDraw = (g, cx, cy, s) => { g.save(); g.translate(cx, cy); g.scale(s, s); g.fillStyle = '#0f7a4a'; g.strokeStyle = '#d4ff3a'; g.lineWidth = 10;
+    g.beginPath(); g.moveTo(0, -120); g.lineTo(110, -80); g.lineTo(95, 40); g.lineTo(0, 125); g.lineTo(-95, 40); g.lineTo(-110, -80); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#d4ff3a'; g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, 64); g.fillText(S.sigle || 'FC', 0, -5); g.beginPath(); g.arc(0, 70, 18, 0, 7); g.fill(); g.restore(); };
+  const TX = {
+    parquet: () => rep(CT(512, 512, (g, w) => { for (let y = 0; y < 16; y++) for (let x = -1; x < 5; x++) { const o = (y % 2) * 64; g.fillStyle = `hsl(${24 + Math.random()*6},${38 + Math.random()*10}%,${24 + Math.random()*9}%)`; g.fillRect(x*128 + o, y*32, 128, 32); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 2; g.strokeRect(x*128 + o, y*32, 128, 32); } }), 3, 3),
+    carpet: (c1) => rep(CT(256, 256, (g, w, h) => { g.fillStyle = c1; g.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '0,0,0'},${Math.random()*.06})`; g.fillRect(Math.random()*w, Math.random()*h, 2, 2); } }), 4, 4),
+    tiles: () => rep(CT(512, 512, (g, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const l = 82 + Math.random()*6; g.fillStyle = `hsl(200,6%,${l}%)`; g.fillRect(x*128, y*128, 128, 128); } g.strokeStyle = '#9aa1a5'; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i*128, 0); g.lineTo(i*128, h); g.moveTo(0, i*128); g.lineTo(w, i*128); g.stroke(); } }), 6, 6),
+    wall: (c1, c2) => CT(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, c2 || c1); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, h - 14, w, 14); }),
+    wood: () => rep(CT(256, 256, (g, w, h) => { g.fillStyle = '#4a2c18'; g.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${Math.random() < .5 ? '20,8,0' : '120,70,30'},.3)`; g.lineWidth = 1 + Math.random()*2; const y = Math.random()*h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w/3, y + 10, 2*w/3, y - 10, w, y + 4); g.stroke(); } }), 1, 1),
+    stadium: (day) => CT(1024, 512, (g, w, h) => {
+      const sk = g.createLinearGradient(0, 0, 0, 220); sk.addColorStop(0, day ? '#2d4f7a' : '#02060f'); sk.addColorStop(1, day ? '#c98a5a' : '#10283a'); g.fillStyle = sk; g.fillRect(0, 0, w, 230);
+      for (const x of [90, 330, 690, 930]) { const rg = g.createRadialGradient(x, 60, 4, x, 60, 120); rg.addColorStop(0, 'rgba(255,250,225,1)'); rg.addColorStop(.25, 'rgba(255,240,200,.45)'); rg.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = rg; g.fillRect(x - 130, 0, 260, 200);
+        g.fillStyle = '#1b2228'; g.fillRect(x - 3, 60, 6, 120); g.fillStyle = '#fffbe8'; g.fillRect(x - 26, 48, 52, 18); }
+      g.fillStyle = '#121a22'; g.beginPath(); g.moveTo(0, 160); g.lineTo(w, 160); g.lineTo(w, 300); g.lineTo(0, 300); g.fill();
+      for (let i = 0; i < 2600; i++) { g.fillStyle = ['#3b82ff','#d4ff3a','#ffffff','#0f7a4a','#ff4352'][i % 5]; g.globalAlpha = .25 + Math.random()*.5; g.fillRect(Math.random()*w, 170 + Math.random()*120, 2, 2); } g.globalAlpha = 1;
+      for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#d4ff3a' : '#ffffff'; g.fillRect(i*64, 296, 64, 14); g.fillStyle = '#06110d'; font(g, 10); g.fillText(i % 2 ? (S.club || '') : (S.entreprise || ''), i*64 + 4, 307); }
+      for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#1f8a4c' : '#26a058'; g.beginPath(); const x0 = i*w/12, x1 = (i+1)*w/12; g.moveTo(x0 + (x0 - w/2)*-.25 + 0, 310); g.lineTo(x1 + (x1 - w/2)*-.25, 310); g.lineTo(x1 + (x1 - w/2)*.6, h); g.lineTo(x0 + (x0 - w/2)*.6, h); g.fill(); }
+      g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3; g.beginPath(); g.moveTo(w/2, 310); g.lineTo(w/2, h); g.stroke(); g.beginPath(); g.ellipse(w/2, 400, 120, 46, 0, 0, 7); g.stroke(); g.strokeRect(-20, 310, w + 40, 400);
+    }),
+    city: () => CT(1024, 512, (g, w, h) => { const sk = g.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#0a1326'); sk.addColorStop(1, '#2a3550'); g.fillStyle = sk; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 26; i++) { const bw = 40 + Math.random()*70, bh = 120 + Math.random()*300, x = Math.random()*w; g.fillStyle = `hsl(215,20%,${8 + Math.random()*8}%)`; g.fillRect(x, h - bh, bw, bh);
+        for (let y = h - bh + 10; y < h - 10; y += 16) for (let xx = x + 6; xx < x + bw - 8; xx += 12) if (Math.random() < .35) { g.fillStyle = Math.random() < .8 ? '#ffd98a' : '#bfe0ff'; g.fillRect(xx, y, 6, 8); } } }),
+    jersey: (num, name, c1, c2) => CT(256, 320, (g, w, h) => { g.fillStyle = '#2a1d12'; g.fillRect(0, 0, w, h); g.fillStyle = '#ece6da'; g.fillRect(14, 14, w - 28, h - 28);
+      g.fillStyle = c1; g.beginPath(); g.moveTo(80, 50); g.lineTo(176, 50); g.lineTo(230, 92); g.lineTo(206, 132); g.lineTo(184, 118); g.lineTo(184, 285); g.lineTo(72, 285); g.lineTo(72, 118); g.lineTo(50, 132); g.lineTo(26, 92); g.closePath(); g.fill();
+      g.fillStyle = c2; g.fillRect(72, 118, 112, 12); g.textAlign = 'center'; font(g, 22); g.fillText(name, 128, 160); font(g, 90); g.fillText(num, 128, 250); }),
+    board: () => CT(1024, 512, (g, w, h) => { g.fillStyle = '#f7f8f6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#9aa3a0'; g.lineWidth = 16; g.strokeRect(0, 0, w, h);
+      g.fillStyle = '#0f7a4a'; font(g, 46); g.fillText('CIBLES PRIORITAIRES', 40, 70); g.strokeStyle = '#1a7a3a'; g.lineWidth = 4; g.strokeRect(560, 110, 420, 360); g.beginPath(); g.moveTo(770, 110); g.lineTo(770, 470); g.stroke(); g.beginPath(); g.arc(770, 290, 50, 0, 7); g.stroke();
+      [[640,200,'#d33'],[700,360,'#d33'],[850,240,'#14a'],[900,400,'#14a']].forEach(([x,y,c]) => { g.strokeStyle = c; g.lineWidth = 6; g.beginPath(); g.moveTo(x-14,y-14); g.lineTo(x+14,y+14); g.moveTo(x+14,y-14); g.lineTo(x-14,y+14); g.stroke(); });
+      g.strokeStyle = '#333'; g.lineWidth = 4; g.beginPath(); g.moveTo(660, 210); g.quadraticCurveTo(760, 160, 840, 230); g.stroke();
+      const notes = [[S.entreprise || 'Prospect', '#ffe066', 40, 110], ['Boulangerie Roux', '#9fe3a8', 290, 120], ['Transports Lebrun', '#ffb3c1', 50, 280], ['Banque locale', '#a8d8ff', 300, 290]];
+      notes.forEach(([t, c, x, y], i) => { g.save(); g.translate(x + 110, y + 70); g.rotate((i % 2 ? 1 : -1) * .04); g.fillStyle = c; g.fillRect(-110, -70, 220, 140); g.fillStyle = '#222'; font(g, 26, 600, 'Barlow'); g.textAlign = 'center'; g.fillText(t, 0, -10); font(g, 20, 400, 'Barlow'); g.fillText(i ? 'à qualifier' : 'PRIORITÉ 1', 0, 28); g.restore(); }); }),
+    screen: (title, rows, acc = '#3b82ff') => CT(512, 320, (g, w, h) => { g.fillStyle = '#0f1720'; g.fillRect(0, 0, w, h); g.fillStyle = acc; g.fillRect(0, 0, w, 44); g.fillStyle = '#fff'; font(g, 24, 600, 'Barlow'); g.fillText(title, 16, 30);
+      rows.forEach((r, i) => { g.fillStyle = i === 0 ? 'rgba(212,255,58,.18)' : 'rgba(255,255,255,.05)'; g.fillRect(12, 58 + i*42, w - 24, 36); g.fillStyle = '#dfe7e2'; font(g, 19, 400, 'Barlow'); g.fillText(r, 24, 82 + i*42); }); }),
+    slide: () => CT(1024, 576, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#0f7a4a'; g.fillRect(0, 0, w, 110); crestDraw(g, 70, 55, .38);
+      g.fillStyle = '#fff'; font(g, 50); g.fillText(`${S.club || 'Club'} × ${S.entreprise || 'Partenaire'}`, 140, 74);
+      [['8 500', 'spectateurs par match'], ['42 000', 'abonnés sur les réseaux'], ['12', 'actions joueurs par an']].forEach(([n, l], i) => { g.fillStyle = '#0f7a4a'; font(g, 84); g.fillText(n, 60 + i*330, 260); g.fillStyle = '#334'; font(g, 26, 600, 'Barlow'); g.fillText(l, 60 + i*330, 300); });
+      g.fillStyle = '#d4ff3a'; g.fillRect(60, 360, 900, 8); g.fillStyle = '#334'; font(g, 30, 600, 'Barlow'); g.fillText('Votre besoin : visibilité de la nouvelle concession + recrutement', 60, 430); g.fillText('Notre réponse : maillot, panneaux, journée recrutement avec les joueurs', 60, 480); }),
+    paper: (title, big) => CT(512, 700, (g, w, h) => { g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#0f7a4a'; g.fillRect(0, 0, w, 16); g.fillStyle = '#222'; font(g, 34); g.textAlign = 'center'; g.fillText(title, w/2, 80); if (big) { font(g, 64); g.fillStyle = '#0f7a4a'; g.fillText(big, w/2, 170); }
+      g.fillStyle = '#9a9a9a'; for (let y = 220; y < 560; y += 26) g.fillRect(50, y, (w - 100) * (.6 + Math.random()*.4), 7); g.fillStyle = '#222'; g.fillRect(50, 620, 160, 3); g.fillRect(300, 620, 160, 3); font(g, 18, 400, 'Barlow'); g.fillText('Le club', 130, 650); g.fillText('Le partenaire', 380, 650); }),
+    sign: (txt, bg, fg) => CT(1024, 200, (g, w, h) => { g.fillStyle = bg; rr(g, 0, 0, w, h, 30); g.fill(); g.fillStyle = fg; font(g, 110); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w/2, h/2 + 6, w - 60); }),
+    crest: () => CT(256, 256, g => crestDraw(g, 128, 128, .95)),
+    gps: () => CT(512, 320, (g, w, h) => { g.fillStyle = '#18222c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2c3b48'; g.lineWidth = 14; for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(Math.random()*w, 0); g.lineTo(Math.random()*w, h); g.stroke(); }
+      g.strokeStyle = '#3b82ff'; g.lineWidth = 12; g.beginPath(); g.moveTo(256, 300); g.lineTo(256, 200); g.lineTo(380, 120); g.lineTo(420, 40); g.stroke(); g.fillStyle = '#d4ff3a'; g.beginPath(); g.moveTo(256, 250); g.lineTo(240, 290); g.lineTo(272, 290); g.fill();
+      g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(0, 0, w, 56); g.fillStyle = '#fff'; font(g, 28, 600, 'Barlow'); g.fillText((S.entreprise || 'Destination') + ' · 6 min', 16, 38); }),
+    poster: () => CT(256, 360, (g, w, h) => { g.fillStyle = '#0f7a4a'; g.fillRect(0, 0, w, h); crestDraw(g, w/2, 110, .55); g.fillStyle = '#d4ff3a'; g.textAlign = 'center'; font(g, 44); g.fillText('JOUR', w/2, 240); g.fillText('DE MATCH', w/2, 290); font(g, 22, 600, 'Barlow'); g.fillStyle = '#fff'; g.fillText('Dimanche 15 h', w/2, 330); }),
+    workshop: () => CT(1024, 512, (g, w, h) => { g.fillStyle = '#2b3036'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a4048'; g.fillRect(0, 330, w, 182);
+      for (let i = 0; i < 3; i++) { const x = 100 + i*320; g.fillStyle = '#c33'; g.fillRect(x, 150, 12, 230); g.fillRect(x + 200, 150, 12, 230); g.fillStyle = ['#d8dde2','#264d8c','#111'][i]; rr(g, x - 10, 200, 240, 70, 26); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(x + 40, 272, 22, 0, 7); g.arc(x + 180, 272, 22, 0, 7); g.fill(); }
+      for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(255,255,230,.8)'; g.fillRect(60 + i*170, 30, 90, 10); } }),
+    banner: () => CT(1024, 256, (g, w, h) => { g.fillStyle = '#0f7a4a'; g.fillRect(0, 0, w, h); crestDraw(g, 110, 128, .7); g.fillStyle = '#fff'; font(g, 46); g.fillText('BIENVENUE À NOTRE', 220, 105); g.fillStyle = '#d4ff3a'; font(g, 70); g.fillText('NOUVEAU PARTENAIRE', 220, 185); }),
+    ball: () => CT(256, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#111'; for (let i = 0; i < 12; i++) { const x = (i % 6) * 44 + (i > 5 ? 22 : 0), y = i > 5 ? 90 : 36; g.beginPath(); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; g.lineTo(x + Math.cos(a)*14, y + Math.sin(a)*14); } g.fill(); } })
+  };
+
+  /* ---- briques ---- */
+  const M = (c, o = {}) => c && c.isMaterial ? c : new THREE.MeshStandardMaterial(Object.assign(typeof c === 'object' && c && c.isTexture ? {map:c} : {color:c}, {roughness:.7}, o));
+  const B = (w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(m)); o.position.set(x, y + h/2, z); return o; };
+  const C = (r1, r2, h, m, x = 0, y = 0, z = 0, s = 20) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, s), M(m)); o.position.set(x, y + h/2, z); return o; };
+  const Sph = (r, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), M(m)); o.position.set(x, y, z); return o; };
+  const R = (o, a, v) => { o.rotation[a] = v; return o; };
+  const Pl = (w, h, m, x, y, z, ry = 0, basic) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic ? new THREE.MeshBasicMaterial({map:m, toneMapped:false}) : M(m)); o.position.set(x, y, z); o.rotation.y = ry; return o; };
+  function shell(g, w, d, h, floor, wallTex, ceil = 0xe9e6df) {
+    const f = Pl(w, d, floor, 0, 0, 0); f.rotation.x = -Math.PI/2; g.add(f);
+    const c = Pl(w, d, M(ceil, {roughness:1}), 0, h, 0); c.rotation.x = Math.PI/2; g.add(c);
+    const wm = M(wallTex, {roughness:.95});
+    g.add(Pl(w, h, wm, 0, h/2, -d/2)); g.add(Pl(d, h, wm, -w/2, h/2, 0, Math.PI/2)); g.add(Pl(d, h, wm, w/2, h/2, 0, -Math.PI/2)); g.add(Pl(w, h, wm, 0, h/2, d/2, Math.PI));
+    for (let x = -w/2 + 1.5; x < w/2; x += 3) g.add(B(1.2, .04, .5, M(0xffffff, {emissive:0xfff4dc, emissiveIntensity:1.2}), x, h - .05, 0));
+  }
+  function win(g, x, y, z, w, h, tex, ry = 0) { g.add(Pl(w, h, tex, x, y, z + .01, ry, true)); const fm = M(0x1a1d20, {metalness:.5, roughness:.4});
+    const fr = new THREE.Group(); fr.add(B(w + .1, .08, .1, fm, 0, h/2 - .04, 0)); fr.add(B(w + .1, .08, .1, fm, 0, -h/2 - .04, 0)); fr.add(B(.08, h, .1, fm, -w/2, -h/2, 0)); fr.add(B(.08, h, .1, fm, w/2, -h/2, 0)); fr.add(B(.05, h, .08, fm, 0, -h/2, 0));
+    fr.position.set(x, y, z + .03); fr.rotation.y = ry; g.add(fr); }
+  function chair(g, x, z, ry, col = 0x1b1b1b) { const c = new THREE.Group(); c.add(B(.5, .08, .5, col, 0, .45, 0)); c.add(B(.5, .55, .07, col, 0, .53, -.22)); c.add(C(.03, .03, .45, 0x777777)); c.add(C(.25, .25, .03, 0x555555)); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c); return c; }
+  function plant(g, x, z) { g.add(C(.22, .17, .45, 0x6b4a33, x, 0, z)); for (let i = 0; i < 7; i++) g.add(Sph(.18 + Math.random()*.1, M(0x2f6b34, {roughness:.9}), x + (Math.random() - .5)*.4, .7 + Math.random()*.6, z + (Math.random() - .5)*.4)); }
+  function laptop(g, x, y, z, tex, ry = 0) { const l = new THREE.Group(); l.add(B(.36, .02, .25, 0x9aa1a6, 0, 0, 0)); const s = new THREE.Group(); s.add(B(.36, .24, .015, 0x2b2f33, 0, 0, 0)); s.add(Pl(.33, .21, tex, 0, .12, .009, 0, true)); s.position.set(0, .01, -.12); s.rotation.x = -.25; l.add(s); l.position.set(x, y, z); l.rotation.y = ry; g.add(l); }
+  function cup(g, x, y, z, s = 1) { const gold = M(0xffc83a, {metalness:.9, roughness:.25}); const c = new THREE.Group(); c.add(C(.08, .12, .05, gold)); c.add(C(.03, .03, .12, gold, 0, .05)); c.add(C(.14, .06, .2, gold, 0, .17)); const hd = new THREE.Mesh(new THREE.TorusGeometry(.06, .012, 8, 16), gold); hd.position.set(.15, .3, 0); c.add(hd); const h2 = hd.clone(); h2.position.x = -.15; c.add(h2); c.scale.setScalar(s); c.position.set(x, y, z); g.add(c); return c; }
+  function car(col, x, z, ry, s = 1) { const g = new THREE.Group(), paint = M(col, {metalness:.6, roughness:.25}), glass = M(0x0c1218, {metalness:.8, roughness:.1});
+    g.add(B(4.2, .55, 1.8, paint, 0, .35, 0)); const cab = B(2.3, .55, 1.6, glass, -.2, .9, 0); g.add(cab); g.add(B(1.2, .12, 1.7, paint, 1.4, .82, 0));
+    for (const [a, b] of [[-1.35, .9], [1.35, .9], [-1.35, -.9], [1.35, -.9]]) { const w = C(.36, .36, .26, 0x111111, a, .36, b); w.rotation.x = Math.PI/2; w.position.y = .36; g.add(w); const rim = C(.2, .2, .27, M(0xcccccc, {metalness:.9}), a, .36, b); rim.rotation.x = Math.PI/2; rim.position.y = .36; g.add(rim); }
+    g.add(B(.05, .14, .4, M(0xffffff, {emissive:0xffffee, emissiveIntensity:1}), 2.1, .55, .6)); g.add(B(.05, .14, .4, M(0xffffff, {emissive:0xffffee, emissiveIntensity:1}), 2.1, .55, -.6));
+    g.position.set(x, 0, z); g.rotation.y = ry; g.scale.setScalar(s); return g; }
+
+  const crest = TX.crest();
+  /* ---- personnages ---- */
+  function human(o) {
+    const g = new THREE.Group(), U = {};
+    const skin = M(o.skin || 0xc99a73, {roughness:.55}), suit = M(o.suit, {roughness:.72}), pants = M(o.pants || o.suit, {roughness:.8}),
+      shirtM = M(o.shirt || 0xf3f3f3, {roughness:.6}), shoe = M(0x0b0b0b, {roughness:.25, metalness:.3}), hairM = M(o.hair || 0x241a12, {roughness:.9});
+    if (!o.seated) for (const s of [-1, 1]) {
+      g.add(C(.07, .062, .46, pants, s*.1, .07, 0, 14)); g.add(C(.092, .074, .44, pants, s*.1, .5, 0, 14));
+      const sh = Sph(.068, shoe, s*.1, .045, .045); sh.scale.set(1, .6, 1.9); g.add(sh); }
+    const pel = C(.2, .19, .17, pants, 0, .86, 0, 20); pel.scale.z = .66; g.add(pel);
+    const prof = [[0,0],[.19,0],[.198,.12],[.205,.28],[.24,.47],[.245,.57],[.2,.64],[.1,.68],[0,.69]].map(([x,y]) => new THREE.Vector2(x,y));
+    const tor = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), suit); tor.scale.z = .64; tor.position.y = .93; g.add(tor); U.tor = tor;
+    const v = new THREE.Shape(); v.moveTo(-.075, 0); v.lineTo(.075, 0); v.lineTo(0, -.26); v.closePath();
+    const sv = new THREE.Mesh(new THREE.ShapeGeometry(v), shirtM); sv.position.set(0, 1.6, .158); sv.rotation.x = -.12; g.add(sv);
+    if (o.tie) { const tie = B(.04, .24, .012, o.tie, 0, 1.33, .162); tie.rotation.x = -.1; g.add(tie); g.add(B(.05, .04, .02, o.tie, 0, 1.56, .16)); }
+    if (o.jacket !== false) for (const s of [-1, 1]) { const lp = B(.045, .3, .012, M(o.suit, {roughness:.5}), s*.06, 1.32, .163); lp.rotation.z = s*.28; g.add(lp); }
+    for (const y of [1.12, 1.21]) g.add(Sph(.011, 0x111111, 0, y, .152));
+    if (o.logo) g.add(Pl(.09, .09, o.logo, -.11, 1.47, .156, 0, true));
+    const arm = s => { const p = new THREE.Group(); p.position.set(s*.255, 1.52, 0);
+      p.add(Sph(.088, suit, 0, 0, 0)); p.add(C(.068, .058, .3, suit, 0, -.3, 0, 14));
+      const el = new THREE.Group(); el.position.y = -.3; p.add(el);
+      el.add(C(.057, .048, .27, suit, 0, -.27, 0, 14)); el.add(C(.047, .047, .03, shirtM, 0, -.3, 0, 12));
+      const hd = Sph(.048, skin, 0, -.36, .005); hd.scale.set(.75, 1.3, .55); el.add(hd);
+      const th = Sph(.018, skin, -s*.03, -.33, .025); th.scale.set(1, 1.6, 1); el.add(th);
+      g.add(p); p.rotation.z = s*.07; return [p, el]; };
+    [U.armL, U.elL] = arm(-1); [U.armR, U.elR] = arm(1);
+    g.add(C(.052, .058, .11, skin, 0, 1.59, 0, 14));
+    const col = new THREE.Mesh(new THREE.TorusGeometry(.058, .014, 8, 20), shirtM); col.rotation.x = Math.PI/2; col.position.y = 1.61; g.add(col);
+    const head = new THREE.Group(); head.position.set(0, 1.79, 0); g.add(head); U.head = head;
+    const sk = Sph(.118, skin); sk.scale.set(.93, 1.1, 1.03); head.add(sk);
+    const jaw = Sph(.098, skin, 0, -.058, .014); jaw.scale.set(.9, .82, .95); head.add(jaw);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(.02, .055, 10), skin); nose.rotation.x = Math.PI/2; nose.position.set(0, -.012, .118); head.add(nose);
+    U.lids = [];
+    for (const s of [-1, 1]) {
+      const ear = Sph(.028, skin, s*.11, -.005, 0); ear.scale.set(.45, 1, .75); head.add(ear);
+      const sc = Sph(.019, 0xf4f1ea, s*.041, .022, .093); head.add(sc); U.lids.push(sc);
+      sc.add(Sph(.011, o.eyes || 0x3a2516, 0, 0, .014)); sc.children[0].add(Sph(.005, 0x050505, 0, 0, .007));
+      const br = B(.046, .009, .012, o.hair || 0x241a12, s*.042, .049, .104); br.rotation.z = -s*.12; head.add(br); }
+    const mouth = B(.048, .009, .01, 0x8a4a44, 0, -.07, .106); head.add(mouth); U.mouth = mouth;
+    const style = o.hairStyle || 'court';
+    if (style !== 'chauve') { const cap = new THREE.Mesh(new THREE.SphereGeometry(.124, 24, 14, 0, Math.PI*2, 0, Math.PI*(style === 'degarni' ? .5 : .46)), hairM);
+      cap.scale.set(.97, 1.08, 1.08); cap.position.set(0, .012, -.012); cap.rotation.x = style === 'degarni' ? -.75 : -.32; head.add(cap); }
+    if (o.beard) { const bd = new THREE.Mesh(new THREE.SphereGeometry(.1, 20, 12, 0, Math.PI*2, Math.PI*.45, Math.PI*.4), hairM); bd.position.set(0, -.045, .018); bd.scale.set(.93, .95, 1); head.add(bd); }
+    if (o.glasses) { const gm = M(0x222222, {metalness:.6, roughness:.3});
+      for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.025, .0035, 6, 18), gm); r.position.set(s*.042, .022, .118); head.add(r); }
+      head.add(B(.03, .004, .004, gm, 0, .022, .12)); }
+    g.userData = U; U.pose = o.pose || 'idle'; U.ph = Math.random()*6; U.blink = 2 + Math.random()*3;
+    return g;
+  }
+  const DIR = () => human({suit:0x1f2430, shirt:0xf4f4f4, tie:0x0f7a4a, skin:0x8d5a3b, hair:0x151515, beard:true, logo:crest});
+  const COACH = () => human({suit:0x0f5e3a, pants:0x0b3d27, shirt:0x0f5e3a, jacket:false, skin:0xd9a57c, hair:0x3a2a1c, hairStyle:'court', logo:crest});
+  const MER = (o = {}) => human(Object.assign({suit:0x4b5058, shirt:0xbcd3ea, skin:0xe6b996, hair:0x9a9a9a, hairStyle:'degarni', glasses:true, eyes:0x41627a}, o));
+
+  /* ---- les lieux ---- */
+  const ROOMS = {};
+  function mk(key, x, build) { const g = new THREE.Group(); g.position.set(x, 0, 0); g.visible = false; scene.add(g); const r = {g, people:{}, anim:null, cam:V(0, 1.6, 2), look:V(0, 1.5, -2)}; build(g, r); ROOMS[key] = r;
+    g.traverse(o => { if (o.isMesh && o.material && 'envMapIntensity' in o.material) o.material.envMapIntensity = key === 'stade' ? .25 : .45;
+      if (o.isMesh && !o.isInstancedMesh) { o.castShadow = !(o.geometry.type === 'PlaneGeometry'); o.receiveShadow = true; } }); }
+  const L2 = (g, a, b, c1 = 0xffe2b8, c2 = 0xcfe0ff) => { const l1 = new THREE.SpotLight(c1, 1.6, 16, 1.1, .6, 1.5); l1.position.copy(a); l1.target.position.set(a.x, 0, a.z - .5); g.add(l1.target); l1.castShadow = true; l1.shadow.mapSize.set(1024, 1024); l1.shadow.bias = -.0005; g.add(l1); const l2 = new THREE.PointLight(c2, .7, 14, 2); l2.position.copy(b); g.add(l2); };
+  const stadiumNight = TX.stadium(false), parquet = TX.parquet(), wood = M(TX.wood(), {roughness:.55});
+
+  mk('directeur', 0, (g, r) => {
+    shell(g, 7, 6.5, 3.1, M(parquet, {roughness:.5}), TX.wall('#20382d', '#2a4a3b'));
+    win(g, .2, 1.75, -3.24, 4, 1.9, stadiumNight);
+    g.add(Pl(1, 1, crest, -2.6, 2.25, -3.23, 0, true));
+    g.add(Pl(.8, 1, TX.jersey('10', 'CAPITAINE', '#0f7a4a', '#d4ff3a'), -3.48, 1.75, -1.2, Math.PI/2));
+    g.add(Pl(.8, 1, TX.jersey('9', 'LÉGENDE', '#ffffff', '#0f7a4a'), -3.48, 1.75, .2, Math.PI/2));
+    g.add(B(.45, 2.2, 1.8, wood, 3.25, 0, -1)); for (let k = 0; k < 4; k++) { g.add(B(.42, .03, 1.7, wood, 3.22, .5 + k*.45, -1)); cup(g, 3.15, .53 + k*.45, -1.4 + (k % 2)*.5, .8 + k*.1); cup(g, 3.15, .53 + k*.45, -.6, .7); }
+    g.add(B(2.4, .06, 1.1, wood, 0, .74, -1)); g.add(B(2.3, .72, .06, wood, 0, 0, -.5)); g.add(B(.06, .72, 1, wood, -1.15, 0, -1)); g.add(B(.06, .72, 1, wood, 1.15, 0, -1));
+    laptop(g, -.5, .8, -1.05, TX.screen('Budget saison', ['Sponsor maillot : 0 €', 'Objectif : 80 000 €', 'Échéance : fin de saison'], '#0f7a4a'), .3);
+    const ball = Sph(.11, M(TX.ball()), .7, .91, -1.1); g.add(ball);
+    g.add(B(.5, .1, .1, 0xd4ff3a, .1, .8, -.62)); chair(g, 0, -1.85, 0, 0x3a2418).scale.setScalar(1.25);
+    const d = DIR(); d.position.set(.15, 0, -1.75); g.add(d); r.people.directeur = d;
+    plant(g, 2.9, 2.5); plant(g, -3, -2.8);
+    for (const z of [.9, 1.7]) chair(g, z > 1 ? .7 : -.7, z, Math.PI, 0x5b3a22);
+    L2(g, V(0, 2.8, 0), V(0, 2.2, -2.6));
+    r.cam = V(0, 1.22, 2.3); r.look = V(.1, 1.45, -1.75);
+  });
+  mk('tactique', 60, (g, r) => {
+    shell(g, 8, 6.5, 3, M(TX.carpet('#2b3134')), TX.wall('#e7e9e6', '#f4f5f2'));
+    g.add(Pl(3.4, 1.7, TX.board(), 0, 1.65, -3.22, 0, true)); g.add(B(3.5, .06, .12, 0x888888, 0, .78, -3.2));
+    g.add(Pl(1.6, .9, TX.screen('Prospects', ['Garage Mercier · 45 salariés', 'Boulangerie Roux · 12 salariés', 'Transports Lebrun · 80 salariés', 'Banque locale · agence'], '#0f7a4a'), -3.95, 1.7, -.5, Math.PI/2, true));
+    g.add(B(2.4, .05, 1.2, M(0xf1f1ef), 0, .74, .1)); g.add(C(.05, .05, .72, 0x444444, 0, 0, .1));
+    for (const [x, z] of [[-.8, -.7], [.8, -.7], [-.8, .9], [.8, .9]]) chair(g, x, z, z < 0 ? 0 : Math.PI, 0x0f7a4a);
+    for (let i = 0; i < 5; i++) g.add(C(.02, .12, .25, M(0xff7a1a), 2.6 + (i % 3)*.35, 0, 2 - Math.floor(i/3)*.4));
+    for (let i = 0; i < 4; i++) g.add(Sph(.11, M(TX.ball()), -3 + i*.25, .11, 2.6));
+    g.add(Pl(.7, 1, TX.poster(), 3.98, 1.7, .5, -Math.PI/2));
+    const d = DIR(); d.position.set(1.95, 0, -2.6); d.rotation.y = -.5; d.userData.pose = 'point'; g.add(d); r.people.directeur = d;
+    L2(g, V(0, 2.7, -1), V(-2, 2.5, 1.5), 0xffffff, 0xfff1d6);
+    r.cam = V(-.2, 1.6, 2.6); r.look = V(.4, 1.5, -2.8);
+  });
+  mk('standard', 120, (g, r) => {
+    shell(g, 6, 5, 2.9, M(TX.carpet('#3b3f45')), TX.wall('#dfe3e0', '#eef1ef'));
+    win(g, 0, 1.7, -2.49, 3.6, 1.5, TX.stadium(true));
+    g.add(B(1.8, .05, .9, wood, 0, .74, -.2)); g.add(B(.05, .72, .85, wood, -.85, 0, -.2)); g.add(B(.05, .72, .85, wood, .85, 0, -.2));
+    laptop(g, .1, .8, -.25, TX.screen('Fiche prospect', [(S.entreprise || 'Prospect') + ' · 45 salariés', 'Nouvelle concession ouverte', 'Recrute : mécaniciens', 'Décideur : M. Mercier']), 0);
+    const phone = new THREE.Group(); phone.add(B(.22, .05, .18, 0x1a1a1a)); const hs = B(.22, .05, .06, M(0x1a1a1a, {emissive:0xd4ff3a, emissiveIntensity:0}), 0, .05, -.05); phone.add(hs); phone.position.set(-.55, .79, -.1); g.add(phone);
+    g.add(C(.04, .035, .1, 0xffffff, .62, .79, -.05)); g.add(Pl(.6, .85, TX.poster(), -2.99, 1.6, -.6, Math.PI/2));
+    g.add(B(.4, 1.8, 1.4, 0x6b7a83, 2.75, 0, -1)); for (let k = 0; k < 4; k++) for (let j = 0; j < 6; j++) g.add(B(.25, .3, .06, [0x0f7a4a, 0xd4ff3a, 0x3b82ff, 0xeeeeee][(k + j) % 4], 2.6, .25 + k*.42, -1.55 + j*.2));
+    plant(g, -2.5, -2);
+    L2(g, V(0, 2.6, .5), V(0, 2, -2.2));
+    r.cam = V(0, 1.25, .95); r.look = V(0, .95, -1.4);
+    r.anim = t => { hs.material.emissiveIntensity = speakerOf === 'standardiste' || speakerOf === 'mercier' ? .4 + .4*Math.sin(t*10) : 0; };
+  });
+  mk('voiture', 180, (g, r) => {
+    const road = rep(CT(256, 512, (c, w, h) => { c.fillStyle = '#2a2d30'; c.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(255,255,255,${Math.random()*.05})`; c.fillRect(Math.random()*w, Math.random()*h, 2, 2); } c.fillStyle = '#e8e8e8'; c.fillRect(w/2 - 4, 0, 8, h/2); c.fillStyle = '#ddd'; c.fillRect(6, 0, 6, h); c.fillRect(w - 12, 0, 6, h); }), 1, 30);
+    const rp = Pl(10, 300, road, 0, 0, -140); rp.rotation.x = -Math.PI/2; g.add(rp);
+    const gr = Pl(200, 300, M(0x1c2a1e), 0, -.01, -140); gr.rotation.x = -Math.PI/2; g.add(gr);
+    const sky = Pl(400, 120, TX.city(), 0, 40, -280, 0, true); g.add(sky);
+    const moving = [];
+    for (let i = 0; i < 20; i++) { const side = i % 2 ? 1 : -1, b = B(6 + Math.random()*6, 6 + Math.random()*16, 8, M(0x9aa3ad, {map:TX.screen(' ', [], '#1b2733')}), side*(12 + Math.random()*6), 0, -i*14); g.add(b); moving.push(b); }
+    for (let i = 0; i < 14; i++) { const side = i % 2 ? 1 : -1, p = new THREE.Group(); p.add(C(.08, .1, 6, 0x555b60)); p.add(Sph(.25, M(0xffffff, {emissive:0xffe2a8, emissiveIntensity:2}), -side*.8, 6, 0)); p.add(B(1, .08, .1, 0x555b60, -side*.4, 5.95, 0)); p.position.set(side*6, 0, -i*20); g.add(p); moving.push(p); }
+    const inside = new THREE.Group(); inside.position.set(-.4, 0, 0); g.add(inside);
+    const dark = M(0x15171a, {roughness:.85});
+    inside.add(B(2.2, .5, .7, dark, .4, .62, -.75)); inside.add(B(2.2, .1, .3, dark, .4, 1.1, -.62));
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(.17, .022, 10, 30), M(0x2a2a2a, {roughness:.5})); wheel.position.set(0, .9, -.5); wheel.rotation.x = -.55; inside.add(wheel); r.wheel = wheel;
+    inside.add(R(C(.03, .03, .3, dark, 0, .85, -.5), 'x', .9));
+    inside.add(Pl(.34, .2, TX.gps(), .55, 1.06, -.445, 0, true));
+    inside.add(Pl(.3, .09, CT(256, 80, (c, w, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.fillStyle = '#9fe'; font(c, 40); c.fillText('70 km/h', 20, 56); }), 0, .99, -.6, 0, true));
+    inside.add(R(B(.06, .9, .08, dark, -.65, 1.05, -.6), 'z', .35)); inside.add(R(B(.06, .9, .08, dark, 1.45, 1.05, -.6), 'z', -.35));
+    inside.add(B(2.4, .08, .6, dark, .4, 1.85, -.2)); inside.add(B(.24, .07, .02, 0x333333, .4, 1.68, -.45));
+    inside.add(B(.55, .5, .55, M(0x222428), .9, .3, .3));
+    const l = new THREE.PointLight(0x9fd0ff, .5, 4); l.position.set(.3, 1.2, -.3); inside.add(l); const l2 = new THREE.PointLight(0xffd9a0, .5, 30); l2.position.set(0, 6, -20); g.add(l2);
+    r.cam = V(-.4, 1.34, .2); r.look = V(-.4, 1.25, -10);
+    r.anim = (t, dt) => { road.offset.y -= dt * 2.2; for (const m of moving) { m.position.z += dt * 18; if (m.position.z > 8) m.position.z -= 280; } wheel.rotation.z = Math.sin(t * .7) * .08; };
+  });
+  mk('showroom', 240, (g, r) => {
+    shell(g, 14, 11, 4.4, M(TX.tiles(), {roughness:.25, metalness:.15}), TX.wall('#dcdfe2', '#f1f2f3'), 0xf3f3f3);
+    win(g, 0, 2.2, -5.49, 12, 3.6, TX.city());
+    g.add(Pl(5, 1, TX.sign((S.entreprise || 'Entreprise').toUpperCase(), '#c8102e', '#ffffff'), 0, 3.7, -5.4, 0, true));
+    g.add(car(0xc8102e, -4, -2.5, .5)); g.add(car(0xf2f2f2, 4.2, -2.2, -.6)); g.add(car(0x1d2e4a, -5, 2.5, 1.8, .95));
+    g.add(B(2.6, 1.05, .7, M(0xffffff, {roughness:.3}), 2.4, 0, .2)); g.add(B(2.7, .05, .8, wood, 2.4, 1.05, .2));
+    const host = human({suit:0x7a1022, shirt:0xffffff, skin:0xb57e5a, hair:0x2b1a10}); host.position.set(2.4, 0, -.4); host.rotation.y = -.3; g.add(host); r.people.hotesse = host;
+    plant(g, -6.3, -4.8); plant(g, 6.3, -4.8);
+    const m = MER({pose:'hand'}); m.position.set(-.1, 0, -.4); g.add(m); r.people.mercier = m;
+    L2(g, V(0, 4, 0), V(0, 3, -4), 0xffffff, 0xffffff);
+    r.cam = V(0, 1.62, 2.9); r.look = V(-.1, 1.6, -.4);
+  });
+  mk('reunion', 300, (g, r) => {
+    shell(g, 7, 6.5, 2.9, M(TX.carpet('#28313c')), TX.wall('#cfd4d8', '#e3e6e8'));
+    g.add(B(2.9, 1.65, .06, 0x111111, 0, 1.05, -3.2)); g.add(Pl(2.8, 1.55, TX.slide(), 0, 1.875, -3.16, 0, true));
+    g.add(B(1.6, .06, 4, M(0xece9e3, {roughness:.4}), 0, .74, -.3)); g.add(B(1.2, .72, .1, 0x777777, 0, 0, -.3));
+    for (let i = 0; i < 3; i++) { chair(g, -1.1, -1.5 + i*1.1, Math.PI/2, 0x2a2a2a); chair(g, 1.1, -1.5 + i*1.1, -Math.PI/2, 0x2a2a2a); }
+    for (let i = 0; i < 3; i++) g.add(C(.035, .035, .22, M(0xbfe3ff, {transparent:true, opacity:.6}), -.4 + i*.4, .77, -1.2));
+    laptop(g, 0, .77, .55, TX.screen('Notes', ['Projets : concession n°2', 'Cible : jeunes du secteur', 'Besoin : recruter 6 mécaniciens'], '#0f7a4a'), Math.PI);
+    g.add(Pl(.8, .3, crest, 3.48, 2.3, 0, -Math.PI/2, true));
+    const m = MER({seated:true, pose:'cross'}); m.position.set(0, -.38, -2.55); g.add(m); r.people.mercier = m; chair(g, 0, -2.7, 0, 0x2a2a2a).scale.setScalar(1.2);
+    plant(g, -3, -2.8);
+    L2(g, V(0, 2.6, -.5), V(0, 2.2, -2.8), 0xffffff, 0xdfe8ff);
+    r.cam = V(0, 1.25, 1.25); r.look = V(0, 1.4, -2.5);
+  });
+  mk('prospect', 360, (g, r) => {
+    shell(g, 6, 5.5, 2.8, M(parquet, {roughness:.5}), TX.wall('#c9c2b6', '#ddd7cc'));
+    win(g, 0, 1.7, -2.74, 3.4, 1.5, TX.workshop());
+    g.add(B(2.2, .06, 1, wood, 0, .74, -.4)); g.add(B(2.1, .72, .06, wood, 0, 0, .05));
+    g.add(R(Pl(.42, .58, TX.paper('PROPOSITION', '15 000 €'), .1, .775, -.2), 'x', -Math.PI/2));
+    g.add(car(0xc8102e, -.7, -.6, .4, .08)); g.add(car(0xf2f2f2, -.85, -.35, -.3, .07)); g.add(C(.04, .035, .1, 0xffffff, .7, .77, -.3));
+    g.add(Pl(.6, .45, TX.screen('Concessions', ['Concession 1 · centre-ville', 'Concession 2 · zone d’activité'], '#c8102e'), -2.99, 1.7, -1, Math.PI/2, true));
+    g.add(Pl(1.6, .32, TX.sign((S.entreprise || '').toUpperCase(), '#c8102e', '#fff'), 2.99, 2.2, -.8, -Math.PI/2, true));
+    const m = MER({seated:true, pose:'idle'}); m.position.set(0, -.36, -1.2); g.add(m); r.people.mercier = m; chair(g, 0, -1.35, 0, 0x111111).scale.setScalar(1.25);
+    plant(g, 2.5, -2.2);
+    L2(g, V(0, 2.5, .5), V(0, 2, -2.3), 0xffe9c8, 0xdfe8ff);
+    r.cam = V(0, 1.22, 1.5); r.look = V(0, 1.3, -1.2);
+  });
+  mk('vip', 420, (g, r) => {
+    shell(g, 10, 7, 3.2, M(TX.carpet('#0f3d29')), TX.wall('#1b1f24', '#262b31'), 0x22262b);
+    win(g, 0, 1.8, -3.49, 9.4, 2.6, stadiumNight);
+    g.add(Pl(3.6, .9, TX.banner(), -4.98, 2.3, 0, Math.PI/2, true));
+    g.add(Pl(.9, 1.15, TX.jersey('', (S.entreprise || '').toUpperCase(), '#0f7a4a', '#ffffff'), 4.98, 1.75, -.3, -Math.PI/2));
+    g.add(B(2.2, .06, .9, M(0xffffff, {roughness:.3}), 0, .76, -.6)); g.add(B(2.1, .74, .06, 0xffffff, 0, 0, -.2));
+    g.add(R(Pl(.42, .58, TX.paper('CONTRAT DE PARTENARIAT'), .15, .795, -.55), 'x', -Math.PI/2));
+    g.add(R(C(.008, .008, .16, 0x111111, -.2, .8, -.5), 'z', Math.PI/2));
+    cup(g, -.75, .79, -.75, 1.3);
+    const d = DIR(); d.position.set(-.55, 0, -1.4); d.rotation.y = .15; g.add(d); r.people.directeur = d;
+    const m = MER({pose:'idle'}); m.position.set(.65, 0, -1.4); m.rotation.y = -.15; g.add(m); r.people.mercier = m;
+    const flash = new THREE.PointLight(0xffffff, 0, 8); flash.position.set(2, 2, 1); g.add(flash);
+    L2(g, V(0, 2.9, 0), V(0, 2.2, -3), 0xffe8c8, 0xfff6e0);
+    r.cam = V(0, 1.6, 2.4); r.look = V(.05, 1.45, -1.4);
+    r.anim = t => { flash.intensity = Math.random() < .02 ? 3 : flash.intensity * .8; };
+  });
+
+  mk('vestiaire', 480, (g, r) => {
+    shell(g, 8, 7, 3, M(rep(TX.tiles(), 8, 8), {roughness:.35}), TX.wall('#0f4a31', '#13603f'));
+    const names = ['MARTIN','DIALLO','LEROY','SILVA','KONÉ','BERNARD','MOREAU'];
+    for (let i = 0; i < 7; i++) { const x = -3.3 + i*1.1;
+      g.add(B(1.02, 2.3, .55, wood, x, 0, -3.22)); g.add(B(.9, 2.1, .05, M(0x0b1c15), x, .15, -2.95));
+      g.add(Pl(.62, .78, TX.jersey(String([1,4,5,6,8,9,10][i]), names[i], '#0f7a4a', '#d4ff3a'), x, 1.55, -2.92));
+      g.add(Sph(.1, M(TX.ball()), x - .25, 2.38, -3.1)); const bt = B(.1, .1, .26, i % 2 ? 0xd4ff3a : 0x111111, x - .1, .02, -2.4); g.add(bt); g.add(B(.1, .1, .26, i % 2 ? 0xd4ff3a : 0x111111, x + .08, .02, -2.4)); }
+    g.add(B(7.6, .08, .5, wood, 0, .42, -2.6)); for (const x of [-3.5, 0, 3.5]) g.add(B(.08, .42, .4, 0x444444, x, 0, -2.6));
+    g.add(B(.5, .08, 5, wood, -3.6, .42, .2)); g.add(B(.5, .08, 5, wood, 3.6, .42, .2));
+    const tb = CT(512, 700, (c, w, h) => { c.fillStyle = '#1f8a4c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineWidth = 5; c.strokeRect(30, 30, w - 60, h - 60); c.beginPath(); c.moveTo(30, h/2); c.lineTo(w - 30, h/2); c.stroke(); c.beginPath(); c.arc(w/2, h/2, 60, 0, 7); c.stroke();
+      [[256,620],[90,500],[200,510],[312,510],[422,500],[130,370],[256,390],[382,370],[100,220],[256,190],[412,220]].forEach(([x,y]) => { c.fillStyle = '#d4ff3a'; c.beginPath(); c.arc(x, y, 18, 0, 7); c.fill(); });
+      c.fillStyle = '#fff'; font(c, 36); c.fillText('4-3-3', 30, 25 + 36); });
+    g.add(Pl(1.4, 1.9, tb, 3.98, 1.6, -.6, -Math.PI/2, true));
+    g.add(Pl(1.2, 1.2, crest, -3.98, 1.9, -.4, Math.PI/2, true));
+    for (let i = 0; i < 5; i++) g.add(B(.35, .06, .25, 0xffffff, -3.5 + (i % 2)*.3, .46 + i*.06, 1.4));
+    const c = COACH(); c.position.set(2.7, 0, -.9); c.rotation.y = -.6; g.add(c); r.people.coach = c;
+    L2(g, V(0, 2.8, -.5), V(0, 2.6, 1.8), 0xffffff, 0xeaf6ff);
+    r.cam = V(-.4, 1.25, 2.6); r.look = V(.2, 1.35, -2.6);
+  });
+  const boardTex = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 400; const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.draw = (l1, l2) => { const g2 = c.getContext('2d');
+    g2.fillStyle = '#04080a'; g2.fillRect(0, 0, 1024, 400); g2.strokeStyle = '#d4ff3a'; g2.lineWidth = 10; g2.strokeRect(5, 5, 1014, 390); g2.textAlign = 'center'; g2.fillStyle = '#d4ff3a'; font(g2, 120); g2.fillText(l1, 512, 170, 960); g2.fillStyle = '#fff'; font(g2, 80, 600, 'Barlow'); g2.fillText(l2, 512, 300, 960); t.needsUpdate = true; }; t.draw(S.titre.toUpperCase(), S.club || ''); return t; })();
+  mk('stade', 600, (g, r) => {
+    const pt = CT(1024, 660, (c, w, h) => { for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#1d8546' : '#239a52'; c.fillRect(i*w/16, 0, w/16 + 1, h); }
+      c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 5; c.strokeRect(24, 24, w - 48, h - 48); c.beginPath(); c.moveTo(w/2, 24); c.lineTo(w/2, h - 24); c.stroke(); c.beginPath(); c.arc(w/2, h/2, 80, 0, 7); c.stroke();
+      c.strokeRect(24, h/2 - 165, 155, 330); c.strokeRect(w - 179, h/2 - 165, 155, 330); c.strokeRect(24, h/2 - 75, 55, 150); c.strokeRect(w - 79, h/2 - 75, 55, 150); });
+    const pitch = Pl(68, 44, M(pt, {roughness:.95}), 0, .01, 0); pitch.rotation.x = -Math.PI/2; g.add(pitch);
+    const sur = Pl(160, 130, M(0x13301f, {roughness:1}), 0, 0, 0); sur.rotation.x = -Math.PI/2; g.add(sur);
+    const adT = rep(TX.sign(`${S.club || ''}   ·   ${S.entreprise || ''}`, '#0f7a4a', '#d4ff3a'), 6, 1);
+    const ad = M(0x000000, {emissive:0xffffff, emissiveMap:adT, map:adT});
+    for (const [w, x, z, ry] of [[70, 0, -24, 0], [70, 0, 24, Math.PI], [46, -36, 0, Math.PI/2], [46, 36, 0, -Math.PI/2]]) g.add(Pl(w, .9, ad, x, .45, z, ry));
+    const mob = matchMedia('(pointer:coarse)').matches, rows = 14, perRow = mob ? 120 : 200;
+    const fanG = new THREE.BoxGeometry(.32, .5, .26), fan = new THREE.InstancedMesh(fanG, new THREE.MeshStandardMaterial({roughness:.9}), rows * perRow * 4);
+    const pal = [0x0f7a4a, 0xd4ff3a, 0xffffff, 0x0f7a4a, 0x16261d, 0x3b82ff, 0xff4352].map(c => new THREE.Color(c)), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1); let n = 0;
+    const standM = M(0x20262b, {roughness:.9}), baseY = [];
+    [[0, -27, 0, 86], [0, 27, Math.PI, 86], [-39, 0, Math.PI/2, 62], [39, 0, -Math.PI/2, 62]].forEach(([x, z, ry, len]) => {
+      const st = new THREE.Group(); st.position.set(x, 0, z); st.rotation.y = ry; g.add(st);
+      for (let k = 0; k < rows; k++) st.add(B(len, .5 + k*.62, .9, standM, 0, 0, -k*.9));
+      st.add(B(len, .4, rows*.9 + 2, M(0x15191c), 0, rows*.62 + 5, -rows*.45)); for (let k = 0; k < 6; k++) st.add(C(.2, .2, rows*.62 + 5, 0x30363b, -len/2 + k*len/5, 0, -rows*.9));
+      st.updateMatrix();
+      for (let k = 0; k < rows; k++) for (let i = 0; i < perRow; i++) { if (Math.random() < .12) continue; const lp = V(-len/2 + .4 + (i + Math.random()*.3) * (len - .8) / perRow, .5 + k*.62 + .27, -k*.9 - .1);
+        lp.applyMatrix4(st.matrix); q.setFromEuler(new THREE.Euler(0, ry, 0)); mtx.compose(lp, q, sc); fan.setMatrixAt(n, mtx); baseY.push(lp.y); fan.setColorAt(n, pal[Math.floor(Math.random()*pal.length)]); n++; } });
+    fan.count = n; g.add(fan); r.fan = fan;
+    const glowT = CT(128, 128, (c) => { const rg = c.createRadialGradient(64, 64, 2, 64, 64, 64); rg.addColorStop(0, 'rgba(255,255,240,1)'); rg.addColorStop(.3, 'rgba(255,245,210,.5)'); rg.addColorStop(1, 'rgba(255,245,210,0)'); c.fillStyle = rg; c.fillRect(0, 0, 128, 128); });
+    for (const [x, z] of [[-40, -28], [40, -28], [-40, 28], [40, 28]]) { g.add(C(.5, .7, 30, 0x3a4246, x, 0, z, 10)); g.add(B(6, 3, .6, M(0xffffff, {emissive:0xfff8e0, emissiveIntensity:2}), x, 30, z));
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:glowT, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true})); sp.scale.set(26, 26, 1); sp.position.set(x, 31.5, z); g.add(sp); }
+    const sun = new THREE.DirectionalLight(0xfff3dc, .7); sun.position.set(-20, 40, 25); sun.target.position.set(0, 0, 0); g.add(sun.target); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left:-12, right:12, top:12, bottom:-12, far:90}); g.add(sun);
+    const fill = new THREE.PointLight(0xdfe8ff, .35, 60); fill.position.set(0, 10, 12); g.add(fill);
+    for (const sx of [-1, 1]) { const gl = new THREE.Group(); const pm = M(0xffffff, {roughness:.3}); gl.add(C(.07, .07, 2.44, pm, 0, 0, -3.66)); gl.add(C(.07, .07, 2.44, pm, 0, 0, 3.66)); const bar = C(.07, .07, 7.32, pm, 0, 2.44, 0); bar.rotation.x = Math.PI/2; bar.position.y = 2.44; gl.add(bar);
+      const net = Pl(7.32, 2.44, M(0xffffff, {transparent:true, opacity:.25, side:THREE.DoubleSide}), sx*.9, 1.22, 0, Math.PI/2); gl.add(net); gl.position.set(sx*33, 0, 0); g.add(gl); }
+    const scr = Pl(16, 6.25, boardTex, 0, 19.5, -41, 0, true); g.add(scr); g.add(B(16.6, 6.8, .6, 0x111111, 0, 16.1, -41.4)); g.add(C(.4, .4, 16.2, 0x30363b, -6, 0, -41.6)); g.add(C(.4, .4, 16.2, 0x30363b, 6, 0, -41.6));
+    g.add(B(3, .5, 3, 0x0f7a4a, 0, 0, 0)); g.add(B(2.2, .4, 2.2, 0xd4ff3a, 0, .5, 0)); const tr = cup(g, 0, .9, 0, 4.2); r.trophy = tr;
+    const d = DIR(); d.position.set(-2.4, 0, 1.2); d.rotation.y = .4; g.add(d); r.people.directeur = d;
+    const m = MER({pose:'idle'}); m.position.set(2.4, 0, 1.2); m.rotation.y = -.4; g.add(m); r.people.mercier = m;
+    const fwN = 900, fwP = new Float32Array(fwN*3), fwV = new Float32Array(fwN*3), fwC = new Float32Array(fwN*3);
+    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fwP, 3)); fg.setAttribute('color', new THREE.BufferAttribute(fwC, 3));
+    const fw = new THREE.Points(fg, new THREE.PointsMaterial({size:.5, vertexColors:true, blending:THREE.AdditiveBlending, transparent:true, depthWrite:false})); g.add(fw); for (let i = 0; i < fwN; i++) fwP[i*3+1] = -50;
+    let fwT = 0, burst = 0;
+    r.cam = V(0, 1.75, 11); r.look = V(0, 2.2, 0);
+    r.anim = (t, dt) => {
+      const a = t * .08; r.cam.set(Math.sin(a) * 11, 1.75 + Math.sin(t * .3) * .2, Math.cos(a) * 11);
+      for (let k = 0; k < 400; k++) { const i = Math.floor(Math.random() * n); fan.getMatrixAt(i, mtx); mtx.elements[13] = baseY[i] + Math.random() * (W.party ? .45 : .1); fan.setMatrixAt(i, mtx); }
+      fan.instanceMatrix.needsUpdate = true;
+      tr.rotation.y = t * .6;
+      if (W.party) { fwT -= dt; if (fwT < 0) { fwT = .7 + Math.random() * .6; const cx = (Math.random() - .5) * 60, cy = 18 + Math.random() * 10, cz = -26 + Math.random() * 10, col = new THREE.Color().setHSL(Math.random(), 1, .6);
+          for (let k = 0; k < 150; k++) { const i = (burst * 150 + k) % fwN, th = Math.random() * 6.28, ph = Math.acos(Math.random() * 2 - 1), sp = 6 + Math.random() * 4;
+            fwP.set([cx, cy, cz], i*3); fwV.set([Math.sin(ph)*Math.cos(th)*sp, Math.cos(ph)*sp, Math.sin(ph)*Math.sin(th)*sp], i*3); fwC.set([col.r, col.g, col.b], i*3); } burst++; }
+        for (let i = 0; i < fwN; i++) { fwV[i*3+1] -= 6 * dt; fwP[i*3] += fwV[i*3]*dt; fwP[i*3+1] += fwV[i*3+1]*dt; fwP[i*3+2] += fwV[i*3+2]*dt; }
+        fg.attributes.position.needsUpdate = true; fg.attributes.color.needsUpdate = true; }
+    };
+  });
+  W_board = (a, b) => boardTex.draw(a, b);
+
+  /* confettis */
+  const cn = 600, cp = new Float32Array(cn*3), cc = new Float32Array(cn*3);
+  for (let i = 0; i < cn; i++) { cp[i*3+1] = -10; const c = new THREE.Color([0xd4ff3a, 0x3b82ff, 0xff4352, 0xffffff, 0x0f7a4a][i % 5]); cc.set([c.r, c.g, c.b], i*3); }
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(cp, 3)); cg.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+  const conf = new THREE.Points(cg, new THREE.PointsMaterial({size:.05, vertexColors:true})); scene.add(conf);
+
+  W = {renderer, scene, cam, ROOMS, cur:null, yaw:0, pitch:0, drag:null, shakeT:0, shakeK:null, confT:-1, cp, conf, look:V(0,1.5,-2)};
+  const size = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 60; frameView(); };
+  addEventListener('resize', size); size();
+  new ResizeObserver(frameView).observe(card);
+  canvas.addEventListener('pointerdown', e => { W.drag = {x:e.clientX, y:e.clientY, yaw:W.yaw, pitch:W.pitch}; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (!W.drag) return; W.yaw = Math.max(-1.2, Math.min(1.2, W.drag.yaw + (e.clientX - W.drag.x) * .004)); W.pitch = Math.max(-.4, Math.min(.4, W.drag.pitch + (e.clientY - W.drag.y) * .003)); });
+  const end = () => { W.drag = null; }; canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+}
+function frameView() {
+  if (!W) return; const h = innerHeight, w = innerWidth;
+  const ui = (!card.hidden && card.getBoundingClientRect().height) || 0, top = $('hud').hidden ? 0 : $('hud').getBoundingClientRect().height;
+  const shift = Math.max(0, (ui - top) / 2) * .85;
+  W.cam.setViewOffset(w, h, 0, shift, w, h); W.cam.updateProjectionMatrix();
+}
+let sceneKey = null;
+function goScene(key, who, after) {
+  speakerOf = who;
+  if (!W) { if (after) after(); return; }
+  const r = W.ROOMS[key] || W.ROOMS.directeur;
+  if (sceneKey === key) { if (after) after(); return; }
+  const first = sceneKey == null; sceneKey = key;
+  const swap = () => { for (const k in W.ROOMS) W.ROOMS[k].g.visible = W.ROOMS[k] === r; W.cur = r; W.cam.position.copy(r.cam).add(r.g.position); W.look.copy(r.look).add(r.g.position); W.yaw = W.pitch = 0; };
+  if (first) { swap(); ambience(key); if (after) after(); return; }
+  const wp = $('wipe'); wp.classList.remove('go'); void wp.offsetWidth; wp.classList.add('go'); whoosh(); setTimeout(() => { swap(); if (after) after(); }, 430);
+  ambience(key);
+}
+function shake(k) { if (W) { W.shakeT = .6; W.shakeK = k; } }
+function confetti() { if (W) W.confT = 0; }
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; t = now / 1000;
+  if (me && ST) { const T = myT(); if (T && T.ph === 'question' && T.left != null) { const left = Math.max(0, T.left - (now - stAt) / 1000); const c = $('clock'); c.textContent = fmt(Math.ceil(left)); c.classList.toggle('hot', left <= 10); }
+    else if (T) { $('clock').textContent = T.ph === 'fin' ? 'FIN' : fmt(S.temps); $('clock').classList.remove('hot'); } }
+  if (W && W.cur) {
+    const r = W.cur, base = r.cam.clone().add(r.g.position);
+    if (!W.drag) { W.yaw *= .96; W.pitch *= .96; }
+    const bob = Math.sin(t * 1.3) * .012, sway = Math.sin(t * .5) * .02;
+    W.cam.position.set(base.x + sway, base.y + bob, base.z);
+    if (W.shakeT > 0) { W.shakeT -= dt; if (W.shakeK === 'shake') W.cam.position.x += Math.sin(t * 60) * .04 * W.shakeT; else W.cam.position.y += Math.abs(Math.sin(W.shakeT * 14)) * .08; }
+    W.cam.lookAt(W.look); W.cam.rotateY(-W.yaw); W.cam.rotateX(-W.pitch);
+    for (const k in r.people) { const p = r.people[k], U = p.userData, talk = speakerOf === k && speaking, ph = U.ph;
+      U.tor.scale.y = 1 + Math.sin(t * 2 + ph) * .015;
+      U.head.lookAt(W.cam.position); U.head.rotation.z += Math.sin(t * .7 + ph) * .03;
+      U.mouth.scale.y = talk ? 1 + Math.abs(Math.sin(t * 14)) * 3 : 1;
+      const aR = U.armR.rotation, aL = U.armL.rotation, eR = U.elR.rotation, eL = U.elL.rotation;
+      if (U.pose === 'hand') { aR.set(-.85 + Math.sin(t * 3) * .03, 0, -.1); eR.set(-.45, 0, 0); aL.set(0, 0, .07); eL.set(-.12, 0, 0); }
+      else if (U.pose === 'cross' && !talk) { aL.set(-.35, 0, .1); eL.set(-1.75, 0, .95); aR.set(-.3, 0, -.1); eR.set(-1.85, 0, -.95); }
+      else if (U.pose === 'point') { aR.set(-1.3, .4, -.35); eR.set(-.1, 0, 0); aL.set(-.1 * Math.sin(t*2), 0, .07); eL.set(-.2, 0, 0); }
+      else if (U.pose === 'trophy') { aR.set(-2.6, 0, -.25); eR.set(-.3, 0, 0); aL.set(-2.6, 0, .25); eL.set(-.3, 0, 0); }
+      else if (talk) { aR.set(-.35 - Math.sin(t * 2.6 + ph) * .2, 0, -.12); eR.set(-.9 - Math.sin(t * 3.1 + ph) * .35, 0, 0); aL.set(-.15 - Math.sin(t * 2.1) * .1, 0, .1); eL.set(-.5 - Math.sin(t * 2.4) * .2, 0, 0); }
+      else { aR.set(Math.sin(t + ph) * .03, 0, -.08); eR.set(-.15, 0, 0); aL.set(-Math.sin(t + ph) * .03, 0, .08); eL.set(-.15, 0, 0); }
+      U.blink -= dt; const bl = U.blink < .12; if (U.blink < 0) U.blink = 2.5 + Math.random()*3.5; for (const l of U.lids) l.scale.y = bl ? .15 : 1; }
+    if (r.anim) r.anim(t, dt);
+    if (W.confT >= 0 && W.confT < 10) { W.confT += dt; const c = W.cam.position;
+      for (let i = 0; i < W.cp.length / 3; i++) { if (W.cp[i*3+1] < c.y - 2 || W.confT < dt * 2) { W.cp[i*3] = c.x + (Math.random() - .5) * 5; W.cp[i*3+1] = c.y + 1 + Math.random() * 3; W.cp[i*3+2] = c.z - 1 - Math.random() * 4; }
+        W.cp[i*3+1] -= dt * (.6 + (i % 7) * .15); W.cp[i*3] += Math.sin(t * 3 + i) * dt * .3; }
+      W.conf.geometry.attributes.position.needsUpdate = true; }
+    W.renderer.render(W.scene, W.cam);
+  }
+  requestAnimationFrame(frame);
+}
+let t = 0;
+
+/* démarrage */
+(document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(() => {
+  try { init3D(); } catch (e) { console.error(e); W = null; }
+  route(); requestAnimationFrame(frame);
+});
+}
+</script>
+</body></html>
