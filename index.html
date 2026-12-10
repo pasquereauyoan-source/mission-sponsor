@@ -1223,6 +1223,8 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script>
 {
 /* ======================================================================
@@ -2009,7 +2011,7 @@ function init3D() {
     const m = MER({seated:true, pose:'cross'}); m.position.set(0, -.38, -2.55); g.add(m); r.people.mercier = m; chair(g, 0, -2.7, 0, 0x2a2a2a).scale.setScalar(1.2);
     plant(g, -3, -2.8);
     L2(g, V(0, 2.6, -.5), V(0, 2.2, -2.8), 0xffffff, 0xdfe8ff);
-    r.cam = V(0, 1.25, 1.25); r.look = V(0, 1.4, -2.5);
+    r.cam = V(0, 1.24, -.25); r.look = V(0, 1.2, -2.5);
   });
   mk('prospect', 360, (g, r) => {
     shell(g, 6, 5.5, 2.8, M(parquet, {roughness:.5}), TX.wall('#c9c2b6', '#ddd7cc'));
@@ -2112,6 +2114,27 @@ function init3D() {
     };
   });
   W_board = (a, b) => boardTex.draw(a, b);
+
+  /* ---- vraies personnes : avatars 3D de la bibliothèque Microsoft Rocketbox (licence MIT, voir persos/LICENCE.txt).
+     Ils se chargent en arrière-plan ; tant qu'ils ne sont pas arrivés (ou si le chargement échoue), les silhouettes simples restent. ---- */
+  const AVATARS = {coach:'persos/coach.glb', directeur:'persos/directeur.glb', mercier:'persos/mercier.glb', hotesse:'persos/hotesse.glb'};
+  const SEATED = {reunion: {y: -.06, dz: .12}, prospect: {y: -.04, dz: .1}};
+  if (THREE.GLTFLoader && THREE.SkeletonUtils) {
+    const loader = new THREE.GLTFLoader();
+    for (const k of Object.keys(AVATARS)) loader.load(AVATARS[k], g => {
+      const clips = {}; g.animations.forEach(a => clips[a.name] = a);
+      for (const key in ROOMS) { const r = ROOMS[key], old = r.people[k]; if (!old) continue;
+        const o = THREE.SkeletonUtils.clone(g.scene), U = old.userData, st = k === 'mercier' && SEATED[key];
+        o.position.copy(old.position); o.position.y = st ? st.y : 0; if (st) o.position.z += st.dz; o.rotation.copy(old.rotation);
+        let face = null;
+        o.traverse(m => { if (!m.isMesh) return; m.frustumCulled = false; m.castShadow = !mobile; m.receiveShadow = true;
+          for (const mt of [].concat(m.material)) { mt.envMapIntensity = .5; if (mt.map) mt.map.anisotropy = 4; }
+          if (m.morphTargetDictionary && Object.keys(m.morphTargetDictionary).length) face = m; });
+        U.av = {mixer: new THREE.AnimationMixer(o), clips, cur: '', act: null, face, seated: !!st, head: o.getObjectByName('Bip01_Head'), mood: 0, moodK: null};
+        o.userData = U; old.parent.add(o); old.parent.remove(old); r.people[k] = o;
+      }
+    }, undefined, () => {});
+  }
   // le prospect réagit : il hoche la tête (bonne réponse) ou la secoue (mauvaise) ; s'il ne vous fait plus confiance, il croise les bras
   W_react = (k, kind) => { const p = W && W.cur && W.cur.people[k]; if (p && kind) p.userData.react = {kind, t:1.6}; };
   W_mood = v => { for (const key in ROOMS) { const m = ROOMS[key].people.mercier; if (!m) continue; const U = m.userData; if (U.base == null) U.base = U.pose;
@@ -2152,6 +2175,40 @@ function goScene(key, who, after) {
 function shake(k) { if (W) { W.shakeT = .6; W.shakeK = k; } }
 function confetti() { if (W) W.confT = 0; }
 
+/* animation des vraies personnes : mouvements capturés (repos, parole, acquiescer, refuser…) + visage (clignements, lèvres, sourire) */
+const firstClip = (c, ...names) => { for (const n of names) { const k = Object.keys(c).find(x => x.startsWith(n)); if (k) return k; } return Object.keys(c)[0]; };
+function avClip(U, talk) {
+  const c = U.av.clips, P = U.pose, R = U.react && U.react.t > 0 ? U.react.kind : null;
+  if (U.av.seated) return talk ? firstClip(c, 'sit_table_gestic_thoughtful', 'sit_table_idle') : P === 'cross' ? firstClip(c, 'sit_table_gestic_shrug', 'sit_table_idle') : firstClip(c, 'sit_table_idle');
+  if (R === 'nod') return firstClip(c, 'gestic_listen_accept', 'idle_neutral');
+  if (R === 'shake') return firstClip(c, 'gestic_listen_deny', 'idle_neutral');
+  if (talk) return firstClip(c, 'gestic_talk', 'idle_neutral');
+  if (P === 'point') return firstClip(c, 'gestic_presentation', 'idle_neutral');
+  if (P === 'hand') return firstClip(c, 'invite_sit', 'idle_neutral');
+  if (P === 'cross') return firstClip(c, 'idle_angry', 'idle_neutral');
+  if (P === 'trophy') return firstClip(c, 'cheer', 'claphands', 'idle_neutral');
+  return firstClip(c, 'idle_neutral');
+}
+function animAvatar(U, k, talk, dt) {
+  const A = U.av, name = avClip(U, talk);
+  if (name !== A.cur) { const a = A.mixer.clipAction(A.clips[name]); a.reset(); a.enabled = true; a.setEffectiveWeight(1);
+    if (!A.act) a.time = Math.random() * A.clips[name].duration; a.play(); if (A.act) a.crossFadeFrom(A.act, .45, false); A.act = a; A.cur = name; }
+  A.mixer.update(dt);
+  if (U.react) { U.react.t -= dt; A.moodK = U.react.kind; A.mood = 1;
+    if (A.seated && A.head) { const a = Math.sin((1.6 - U.react.t) * 11) * .14 * Math.min(1, U.react.t * 1.5); if (U.react.kind === 'nod') A.head.rotateZ(a); else A.head.rotateY(a); }
+    if (U.react.t <= 0) U.react = null; }
+  else A.mood = Math.max(0, A.mood - dt * .25);
+  const f = A.face; if (!f) return;
+  const D = f.morphTargetDictionary, I = f.morphTargetInfluences, set = (n, v) => { if (D[n] != null) I[D[n]] = v; };
+  U.blink -= dt; const bl = U.blink < .13 ? 1 : 0; if (U.blink < 0) U.blink = 2.5 + Math.random() * 3.5;
+  set('AK_09_EyeBlinkLeft', bl); set('AK_10_EyeBlinkRight', bl);
+  const tt = t * 1 + U.ph, open = talk ? Math.max(0, Math.sin(tt * 13) * .5 + Math.sin(tt * 7.3) * .35) : 0;
+  set('AA_VI_10_aa', open * .8); set('AA_VI_13_O', talk ? Math.max(0, Math.sin(tt * 5.1)) * .35 : 0); set('AA_VI_11_E', talk ? Math.max(0, Math.sin(tt * 9.7 + 1)) * .3 : 0);
+  set('AA_VI_01_PP', talk && Math.sin(tt * 3.3) > .85 ? .7 : 0);
+  const sm = A.moodK === 'nod' ? A.mood * .7 : 0, fr = A.moodK === 'shake' ? A.mood * .6 : 0;
+  set('AK_44_MouthSmileLeft', sm); set('AK_45_MouthSmileRight', sm); set('AK_30_MouthFrownLeft', fr); set('AK_31_MouthFrownRight', fr); set('AU_04_BrowLowerer', fr * .8);
+}
+
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; t = now / 1000;
@@ -2165,6 +2222,7 @@ function frame(now) {
     if (W.shakeT > 0) { W.shakeT -= dt; if (W.shakeK === 'shake') W.cam.position.x += Math.sin(t * 60) * .04 * W.shakeT; else W.cam.position.y += Math.abs(Math.sin(W.shakeT * 14)) * .08; }
     W.cam.lookAt(W.look); W.cam.rotateY(-W.yaw); W.cam.rotateX(-W.pitch);
     for (const k in r.people) { const p = r.people[k], U = p.userData, talk = speakerOf === k && speaking, ph = U.ph;
+      if (U.av) { animAvatar(U, k, talk, dt); continue; }
       U.tor.scale.y = 1 + Math.sin(t * 2 + ph) * .015;
       U.head.lookAt(W.cam.position); U.head.rotation.z += Math.sin(t * .7 + ph) * .03;
       if (U.react) { U.react.t -= dt; const a = Math.sin((1.6 - U.react.t) * 11) * .16 * Math.min(1, U.react.t * 1.5);
