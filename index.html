@@ -32,11 +32,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system
 .cardfx.y{background:linear-gradient(135deg,#ffe14d,#f5c400)}.cardfx.r{background:linear-gradient(135deg,#ff5a5a,#c8102e)}
 .cardfx.go{animation:cardin 1.9s ease-out forwards}
 @keyframes cardin{0%{opacity:0;transform:translate(-50%,40px) rotate(-30deg) scale(.5)}20%{opacity:1;transform:translate(-50%,0) rotate(8deg) scale(1.1)}30%{transform:translate(-50%,0) rotate(0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
-.btn.sndb{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 84px);z-index:4;min-height:32px;font-size:12px;padding:3px 10px;background:#000a;color:#fff;border:1px solid #fff4}
-@media(min-width:701px){.btn.sndb{bottom:auto;top:14px}}
-.btn.vrb{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 84px);z-index:4;min-height:32px;font-size:12px;padding:3px 10px;background:#000a;color:#fff;border:1px solid #d4ff3a88}
+.tools{align-self:center;width:min(760px,100%);display:flex;justify-content:space-between;gap:8px;pointer-events:none!important}.tools .btn{pointer-events:auto;min-height:30px;font-size:12px;padding:3px 12px;background:#000a;color:#fff;border:1px solid #fff4}
+
+.tools .btn.vrb{border-color:#d4ff3a88}
 .btn.vrb.on{background:#d4ff3a;color:#06110d}
-@media(min-width:701px){.btn.vrb{bottom:auto;top:14px;left:auto;right:150px}}
+
 .vrhint{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:5;background:#000c;color:#fff;padding:12px 18px;border-radius:14px;font:600 15px Barlow,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}
 .vrhint.go{opacity:1}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));pointer-events:none}
@@ -125,6 +125,24 @@ details.docd summary:focus-visible{outline:3px solid var(--lime);outline-offset:
 .trust i{height:8px;border-radius:99px;background:#ffffff1a;overflow:hidden;display:block}
 .trust i b{display:block;height:100%;border-radius:99px;transition:width 1.2s ease,background 1.2s}
 .trust em{font-style:normal;font-variant-numeric:tabular-nums;min-width:3.5em;text-align:right}
+/* interface de manager : indicateurs du club, boîte de réception, rapport du staff, bilan de saison */
+.mgr{align-self:center;width:min(760px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 0}
+.mgr>div{background:#050b08e6;border:1px solid #1d2a22;border-radius:10px;padding:4px 10px 6px;font:600 10.5px/1.2 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#9fb3a8;min-width:0}
+.mgr b{display:block;font:700 17px/1.15 Oswald,sans-serif;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgr i{display:block;height:4px;border-radius:9px;background:#ffffff1a;margin-top:3px;overflow:hidden}.mgr i u{display:block;height:100%;background:var(--lime);transition:width 1.2s ease}
+.mgr .bump{animation:bump .8s ease}@keyframes bump{30%{transform:scale(1.06);border-color:var(--lime)}}
+.mail{border:1px solid #ffffff17;border-radius:12px;overflow:hidden;margin:0 0 8px;background:#0a120ecc}
+.mail .mh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 12px;background:#ffffff0a;border-bottom:1px solid #ffffff12}
+.mail .mh .av{grid-row:span 2}.mail .mh b{font:700 15px Oswald,sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail .mh small{color:#9fb3a8;font-size:12px}.mail .mh em{font-style:normal;font-size:11px;color:#06110d;background:var(--lime);border-radius:99px;padding:1px 8px;font-weight:700;grid-row:span 2}
+.mail .mb{padding:10px 12px}.inbox{display:flex;align-items:center;gap:8px;font:600 12px Oswald,sans-serif;text-transform:uppercase;color:#9fb3a8;margin:0 0 6px}.inbox s{text-decoration:none;width:8px;height:8px;border-radius:9px;background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.staff{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;background:#ffffff0b;border:1px solid #ffffff14;border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.staff .note{grid-row:span 2;width:64px;height:64px;border-radius:12px;display:grid;place-items:center;font:700 30px Oswald,sans-serif;color:#06110d}
+.staff .note small{display:block;font-size:11px;margin-top:-10px}
+.staff .kp{display:flex;flex-wrap:wrap;gap:6px}.staff .kp span{font:600 12px Oswald,sans-serif;text-transform:uppercase;background:#ffffff10;border-radius:99px;padding:2px 9px}
+.staff .kp .up{color:var(--lime)}.staff .kp .dn{color:#ff8a8a}
+.bilan{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:14px}.bilan td{padding:6px 4px;border-bottom:1px solid #ffffff14}.bilan td+td{text-align:right;font:700 16px Oswald,sans-serif;color:#fff}
+@media(max-width:700px){.mgr b{font-size:15px}.mgr>div{padding:3px 8px 5px}}
 .trust.up{animation:tup .9s ease}.trust.down{animation:tdn .6s ease}
 @keyframes tup{40%{box-shadow:0 0 0 3px var(--lime)}}@keyframes tdn{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 /* rendu plus cinéma : vignette sur la scène 3D */
@@ -191,8 +209,6 @@ input.name:focus{border-color:var(--tc)}
 <div id="wipe"><svg viewBox="-130 -135 260 270" aria-hidden="true"><path d="M0-120 110-80 95 40 0 125-95 40-110-80Z" fill="#0f7a4a" stroke="#d4ff3a" stroke-width="10"/><text x="0" y="20" text-anchor="middle" font-family="Oswald,Impact,sans-serif" font-size="64" font-weight="700" fill="#d4ff3a" id="wipeTxt">FC</text></svg></div>
 <div class="var" id="var"><b>VAR</b><span>Vérification en cours…</span></div>
 <div class="cardfx" id="cardfx"></div>
-<button class="btn ghost sm sndb" id="snd" hidden>Son : activé</button>
-<button class="btn ghost sm vrb" id="vr" hidden>Immersion 360°</button>
 <div class="vrhint" id="vrhint">Bougez votre téléphone (ou glissez le doigt) pour regarder tout autour de vous</div>
 <div id="ui">
   <header class="hud" id="hud" hidden>
@@ -200,7 +216,9 @@ input.name:focus{border-color:var(--tc)}
     <div class="mid"><div class="clock" id="clock">--</div><small id="hStep">Avant-match</small></div>
     <div class="tm r" id="hR"><span id="hRn">Question</span><b id="hRs">-</b></div>
   </header>
+  <div class="mgr" id="mgr" hidden><div id="mBud">Budget<b>0 €</b><i><u></u></i></div><div id="mMor">Moral<b>60</b><i><u></u></i></div><div id="mNote">Note moyenne<b>–</b><i><u></u></i></div></div>
   <div class="trust" id="trust" hidden><span id="trustN">Confiance</span><i><b id="trustB"></b></i><em id="trustV">50 %</em></div>
+  <div class="tools"><button class="btn ghost sm vrb" id="vr" hidden>Immersion 360°</button><button class="btn ghost sm sndb" id="snd" hidden>Son : activé</button></div>
   <div class="grow"></div>
   <section class="card" id="card" aria-live="polite"><p class="who">Chargement du stade…</p><h1>Mission Sponsor</h1></section>
   <section class="dash" id="dash" hidden></section>
@@ -213,6 +231,7 @@ input.name:focus{border-color:var(--tc)}
 decor : directeur, tactique, standard, voiture, showroom, reunion, prospect, vip
 perso : directeur, mercier, standardiste, coach, gps
 pts : 100 pour la seule bonne réponse, 0 pour toutes les autres
+manager (facultatif) : {"objectif": 80000, "unite": "€", "libelle": "Budget sponsor"} pour les indicateurs du manager
 rep (dans un choix) : la réplique du personnage quand l'équipe choisit cette réponse ; repPerso (étape) : qui réplique, sinon perso
 doc (étape, facultatif) : pièce du dossier affichée avec la situation. type : mail, sms, article, fiche, tableau, contrat
 sfx (étape, facultatif) : appel, clavier, porte, stylo, notif (les sms et mails sonnent tout seuls)
@@ -1390,6 +1409,24 @@ const trustDelta = h => !h ? 0 : h.p >= 100 ? 8 : h.c == null ? -8 : -6;
 function trustOf(T) { if (!J || !T) return null; let v = 40;
   for (let k = J.depuis || 0; k <= T.st && k < N; k++) v += trustDelta(T.hist[k]);
   return Math.max(0, Math.min(100, v)); }
+/* indicateurs de manager, recalculés à partir de l'historique de l'équipe (aucune donnée en plus à synchroniser) */
+const MG = Object.assign({objectif:80000, unite:'€', libelle:'Budget sponsor'}, S.manager || {});
+const noteOf = h => !h ? null : h.p >= 100 ? Math.min(10, 7 + Math.round(3 * (1 - h.s / S.temps))) : h.c == null ? 3 : 4;
+function mgrOf(T) { const hs = []; let mor = 60, ok = 0, ser = 0, best = 0, tsum = 0;
+  for (let k = 0; k < N; k++) { const x = T.hist[k]; if (!x) continue; hs.push(x); tsum += x.s;
+    if (x.p >= 100) { ok++; ser++; best = Math.max(best, ser); mor += 5 + Math.min(ser, 4); } else { ser = 0; mor -= x.c == null ? 9 : 7; } mor = Math.max(0, Math.min(100, mor)); }
+  const notes = hs.map(noteOf), avg = notes.length ? notes.reduce((a, b) => a + b, 0) / notes.length : null;
+  return {ok, n:hs.length, best, mor, avg, tmoy:hs.length ? Math.round(tsum / hs.length) : 0, bud:Math.round(MG.objectif * ok / N / 100) * 100}; }
+const money = v => v.toLocaleString('fr-FR') + ' ' + MG.unite;
+let lastMgr = null;
+function drawMgr(T) {
+  const el = $('mgr'), show = !!T && !['attente', 'intro'].includes(T.ph); el.hidden = !show; if (!show) return;
+  const m = mgrOf(T), set = (id, lab, val, pct) => { const d = $(id); d.firstChild.textContent = lab; d.querySelector('b').textContent = val; d.querySelector('u').style.width = Math.max(0, Math.min(100, pct)) + '%'; };
+  set('mBud', MG.libelle, money(m.bud), m.bud / MG.objectif * 100);
+  set('mMor', 'Moral du vestiaire', m.mor + ' / 100', m.mor); $('mMor').querySelector('u').style.background = m.mor >= 60 ? 'var(--lime)' : m.mor >= 40 ? '#e6c35a' : '#ff4352';
+  set('mNote', 'Note moyenne', m.avg == null ? '–' : m.avg.toFixed(1).replace('.', ',') + ' / 10', (m.avg || 0) * 10);
+  if (lastMgr && lastMgr.bud !== m.bud) { const d = $('mBud'); d.classList.remove('bump'); void d.offsetWidth; d.classList.add('bump'); }
+  lastMgr = m; }
 const trustShown = T => !!(J && T && ['situation','question','reveal','fin'].includes(T.ph) && T.st >= (J.depuis || 0));
 let lastTrust = null;
 function drawTrust(T) {
@@ -1580,6 +1617,7 @@ function drawDash() {
     return `<article class="tcard" style="--c:${COL[t]}"><h3>${esc(teamName(t))}<span class="hint">${T.pl.length} joueur${T.pl.length > 1 ? 's' : ''} connecté${T.pl.length > 1 ? 's' : ''}</span></h3>
       <p class="hint" style="margin:4px 0 0">${esc(phaseTxt(T))}${T.ser >= 2 ? ' · <span class="streak">série x' + T.ser + '</span>' : ''}${trustShown(T) ? ' · ' + esc(J.nom) + ' : ' + trustOf(T) + ' %' : ''}</p>
       <div class="kpi"><div><span>Score</span><b>${T.tot}</b></div><div><span>Chrono</span><b data-clk="${t}">--</b></div><div><span>Temps cumulé</span><b>${fmt(T.used)}</b></div></div>
+      ${(() => { const m = mgrOf(T); return `<div class="kpi"><div><span>${esc(MG.libelle)}</span><b>${money(m.bud)}</b></div><div><span>Bonnes décisions</span><b>${m.ok} / ${N}</b></div><div><span>Moral</span><b>${m.mor}</b></div></div>`; })()}
       <div class="roster">${T.pl.map(p => `<span class="${p.c != null ? 'ok' : ''}" style="--tc:${COL[t]}">${esc(p.n)}${T.ph === 'question' ? (p.c != null ? ' · a voté' : ' · réfléchit') : ''}</span>`).join('') || '<span>Personne pour l’instant</span>'}</div>
       <div class="dots">${S.etapes.map((e, k) => { const v = T.hist[k]; const tot = v ? v.p + v.b : null;
         const bg = !v ? '' : v.p >= 100 ? 'var(--lime)' : v.p >= 60 ? '#7fd07a' : v.p > 0 ? '#e6c35a' : v.p === 0 ? '#5b6b62' : '#ff4352';
@@ -1654,7 +1692,7 @@ function renderPlayer(force) {
   const key = !me.n ? 'nom' : !T ? 'wait' + pUp : [T.ph, T.st, T.ph === 'question' ? JSON.stringify(T.pl) + me.v?.c : T.ph === 'attente' ? T.pl.map(p => p.n).join() : T.ph === 'fin' ? JSON.stringify(Object.values(ST.teams).map(x => x.ph + x.tot)) : ''].join('|');
   if (!force && key === sig) return;
   const prev = sig; sig = key;
-  drawTrust(T);
+  drawTrust(T); drawMgr(T);
   // effets à l'entrée d'une nouvelle phase
   if (T && prev.split('|')[0] + prev.split('|')[1] !== T.ph + T.st) enterPhase(T);
   let h = '';
@@ -1673,7 +1711,10 @@ function renderPlayer(force) {
     h = dialog(S.accueil.perso, S.accueil.texte) + `<div class="act"><button class="btn" data-nx>On y va !</button></div>`;
   } else if (T.ph === 'situation') {
     const e = S.etapes[T.st];
-    h = `<p class="hint" style="margin:0 0 4px">Question ${T.st+1} / ${N} · ${esc(e.titre)}</p>` + dialog(e.perso, e.situation) + docBlock(e.doc) +
+    const p = perso(e.perso), jour = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'][T.st % 5], hr = 8 + (T.st * 3) % 10;
+    h = `<p class="inbox"><s></s>Boîte de réception du manager · Semaine ${levelOf(T.st)} · ${N - T.st} dossier${N - T.st > 1 ? 's' : ''} à traiter</p>
+      <div class="mail"><div class="mh"><span class="av">${esc(p.a)}</span><b>${esc(e.titre)}</b><em>Nouveau</em><small>${esc(p.n)} · ${esc(e.lieu)} · ${jour} ${hr} h 00</small></div>
+      <div class="mb"><p class="say" data-tw="${esc(e.situation)}"></p></div></div>` + docBlock(e.doc) +
       `<div class="act"><span class="hint">Lisez la situation ensemble. Le chrono démarre au coup d'envoi.</span><button class="btn" data-nx>Coup d'envoi</button></div>`;
   } else if (T.ph === 'question') {
     const e = S.etapes[T.st], myC = me.v && me.v.s === T.st && me.v.g === ST.g ? me.v.c : null;
@@ -1684,8 +1725,11 @@ function renderPlayer(force) {
       <p class="hint">${voted} / ${T.pl.length} ont voté. ${myC == null ? 'À toi de voter !' : 'Tu peux changer ton vote tant que tout le monde n’a pas voté.'}</p>`;
   } else if (T.ph === 'reveal') {
     const e = S.etapes[T.st], r = T.hist[T.st] || {}, best = Math.max(...e.choix.map(c => c.pts));
-    h = `<p class="who"><span class="av">Q${T.st+1}</span>Verdict de l'arbitre</p><div class="res">
-      <div>Réponse<b>${r.p > 0 ? '+' : ''}${r.p}</b></div><div>Bonus<b>+${r.b}</b></div><div>Temps<b>${r.c == null ? 'Hors délai' : r.s + ' s'}</b></div></div>
+    const nt = noteOf(r), td = trustShown(T) ? trustDelta(r) : null, ok = r.p >= 100, m = mgrOf(T);
+    const staff = `<div class="staff"><div class="note" style="background:${nt >= 7 ? 'var(--lime)' : nt >= 5 ? '#e6c35a' : '#ff6b6b'}">${nt}<small>/10</small></div>
+      <p class="who" style="margin:0">Rapport de l'adjoint · ${ok ? 'Bonne décision' : r.c == null ? 'Pas de décision à temps' : 'Mauvaise décision'}</p>
+      <div class="kp"><span class="${ok ? 'up' : ''}">${esc(MG.libelle)} ${ok ? '+' + money(Math.round(MG.objectif / N / 100) * 100) : '+0 ' + esc(MG.unite)}</span><span class="${ok ? 'up' : 'dn'}">Moral ${ok ? '↑' : '↓'}</span>${td != null ? `<span class="${td > 0 ? 'up' : 'dn'}">Confiance ${td > 0 ? '+' : ''}${td}</span>` : ''}${T.ser >= 2 ? `<span class="up">Série x${T.ser}</span>` : ''}<span class="${ok ? 'up' : ''}">${r.p} pts${r.b ? ' + bonus ' + r.b : ''}</span><span>${r.c == null ? 'Hors délai' : 'Décision en ' + r.s + ' s'}</span></div></div>`;
+    h = `<p class="who"><span class="av">Q${T.st+1}</span>Verdict de l'arbitre</p>${staff}
       ${repOf(e, r) ? (() => { const rp = perso(e.repPerso || e.perso); return `<div class="rep"><span class="av">${esc(rp.a)}</span><p class="who">${esc(rp.n)} réagit</p><p class="say" data-tw="${esc(repOf(e, r))}"></p></div>`; })() : ''}
       <ol class="ch">${order(T.st).map((ci, k) => { const c = e.choix[ci], n = r.d && r.d[ci] || 0;
         return `<li><button disabled class="${c.pts === best ? 'best' : ''} ${r.c === ci ? 'mine' : ''}"><span class="l">${LET[k]}</span><span>${esc(c.t)}</span><span class="pill ${pcls(c.pts)}">${c.pts > 0 ? '+' : ''}${c.pts}</span>
@@ -1702,7 +1746,12 @@ function renderPlayer(force) {
     else res = `<p class="hint">L'autre équipe n'a pas encore terminé. Le résultat final s'affichera ici.</p>`;
     const tv = trustOf(T), fin = J && J.fins && tv != null ? J.fins.find(f => tv >= f.min) : null;
     const deal = fin ? `<div class="coach"><strong>${esc(J.nom)} : ${tv} %.</strong> ${esc(fin.t)}</div>` : '';
-    h = `<p class="who">${esc(teamName(me.t))} · Match terminé</p><div class="big">${T.tot} pts</div><h2>${esc(title)}</h2>${res}${deal}<p class="say">${esc(S.fin)}</p>`;
+    const m = mgrOf(T), tv2 = trustOf(T);
+    const bilan = `<p class="who" style="margin-top:6px">Bilan de saison du manager</p><table class="bilan"><tbody>
+      <tr><td>Bonnes décisions</td><td>${m.ok} / ${N}</td></tr><tr><td>${esc(MG.libelle)} obtenu</td><td>${money(m.bud)} / ${money(MG.objectif)}</td></tr>
+      <tr><td>Note moyenne</td><td>${m.avg == null ? '–' : m.avg.toFixed(1).replace('.', ',')} / 10</td></tr><tr><td>Meilleure série</td><td>${m.best}</td></tr>
+      <tr><td>Temps moyen de décision</td><td>${m.tmoy} s</td></tr><tr><td>Moral du vestiaire</td><td>${m.mor} / 100</td></tr>${tv2 != null ? `<tr><td>${esc(J.nom)}</td><td>${tv2} %</td></tr>` : ''}</tbody></table>`;
+    h = `<p class="who">${esc(teamName(me.t))} · Match terminé</p><div class="big">${T.tot} pts</div><h2>${esc(title)}</h2>${res}${bilan}${deal}<p class="say">${esc(S.fin)}</p>`;
   }
   card.innerHTML = h; card.scrollTop = 0;
   const tw = card.querySelector('[data-tw]'); if (tw) typewrite(tw);
