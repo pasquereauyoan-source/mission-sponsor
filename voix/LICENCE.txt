@@ -2,23 +2,22 @@ Voix du jeu Mission Sponsor
 ===========================
 
 Les répliques (fichiers *.mp3 de ce dossier) ont été générées à l'avance avec
-Piper (https://github.com/OHF-Voice/piper1-gpl), un moteur de synthèse vocale libre,
-sans compte ni abonnement. Aucun service payant n'est utilisé.
+Chatterbox Multilingual de Resemble AI (https://github.com/resemble-ai/chatterbox),
+une IA de voix libre (licence MIT), utilisée gratuitement, sans compte ni abonnement.
 
-Distribution des voix :
-- Le directeur du club : voix « fr_FR-mls-medium », locuteur 27
-- M. Mercier : voix « fr_FR-upmc-medium », locuteur « pierre »
-- Le coach : voix « fr_FR-mls-medium », locuteur 10
-- La standardiste / l'hôtesse : voix « fr_FR-siwis-medium »
-- Le récit : voix « fr_FR-upmc-medium », locutrice « jessica »
-- Le GPS : voix « fr_FR-mls-medium », locuteur 4
-- Le commentateur : voix « fr_FR-mls-medium », locuteur 32
+Chaque personnage imite le timbre d'un lecteur du corpus Multilingual LibriSpeech
+(MLS, français, licence CC BY 4.0, https://www.openslr.org/94/), lui-même issu des
+livres audio du domaine public de LibriVox :
+- Le directeur du club : lecteur MLS 1770
+- M. Mercier : lecteur MLS 8128
+- Le coach : lecteur MLS 6318
+- La standardiste / l'hôtesse : lectrice MLS 7591
+- Le récit : lectrice MLS 10087
+- Le GPS : lectrice MLS 10177
+- Le commentateur : lecteur MLS 4193
 
-Crédits et licences des modèles de voix (https://huggingface.co/rhasspy/piper-voices) :
-- fr_FR-mls-medium : entraîné sur Multilingual LibriSpeech (MLS), licence CC BY 4.0.
-- fr_FR-siwis-medium : entraîné sur le corpus SIWIS (Université de Genève / Idiap), licence CC BY 4.0.
-- fr_FR-upmc-medium : entraîné sur le corpus UPMC (Pierre et Jessica), licence CC BY-SA 4.0.
-  Les enregistrements faits avec cette voix sont partagés sous la même licence CC BY-SA 4.0.
+Crédit : Pratap, V. et al., « MLS: A Large-Scale Multilingual Dataset for Speech
+Research », 2020 (CC BY 4.0).
 
 Les données de mouvement des lèvres (dans index.html, bloc « voixdata ») sont
 calculées à partir de ces enregistrements.
