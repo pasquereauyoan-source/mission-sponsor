@@ -201,7 +201,7 @@ input.name:focus{border-color:var(--tc)}
 <!-- ============ SCÉNARIO : remplacer ce bloc pour un autre cours ============
 decor : directeur, tactique, standard, voiture, showroom, reunion, prospect, vip
 perso : directeur, mercier, standardiste, coach, gps
-pts : 100 meilleure réponse, 60 bonne, 30 moyenne, 0 mauvaise, -20 carton rouge
+pts : 100 pour la seule bonne réponse, 0 pour toutes les autres
 rep (dans un choix) : la réplique du personnage quand l'équipe choisit cette réponse ; repPerso (étape) : qui réplique, sinon perso
 doc (étape, facultatif) : pièce du dossier affichée avec la situation. type : mail, sms, article, fiche, tableau, contrat
 sfx (étape, facultatif) : appel, clavier, porte, stylo, notif (les sms et mails sonnent tout seuls)
@@ -250,13 +250,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Le montant recherché, pour savoir combien demander.",
-     "pts": 60,
+     "pts": 0,
      "fb": "C'est le point de départ, mais sans contreparties ni cible, impossible de construire une offre.",
      "rep": "D'accord pour le chiffre. Mais qu'est-ce qu'on met dans la balance en face ?"
     },
     {
      "t": "La liste des entreprises de la ville, pour commencer à appeler tout de suite.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Vous courez avant de savoir où est le but. D'abord l'objectif, ensuite la liste.",
      "rep": "Doucement. Appeler qui, pour leur dire quoi ? On n'a même pas encore d'offre."
     },
@@ -268,7 +268,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Rien de spécial : on verra bien ce que les entreprises sont prêtes à donner.",
-     "pts": -20,
+     "pts": 0,
      "fb": "Sans objectif, c'est le prospect qui fixe les règles. Et il fixera le prix le plus bas.",
      "rep": "On verra bien ? C'est exactement comme ça qu'on a perdu notre dernier sponsor."
     }
@@ -326,13 +326,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Le logo sur le maillot et sur les panneaux du stade.",
-     "pts": 60,
+     "pts": 0,
      "fb": "La base de la visibilité, mais vous oubliez tout ce qui crée de la relation.",
      "rep": "Le logo, oui. Mais nos partenaires restent surtout pour les soirées et le réseau."
     },
     {
      "t": "Des places gratuites pour tous les salariés à chaque match.",
-     "pts": 30,
+     "pts": 0,
      "fb": "C'est une contrepartie, mais seule elle ne justifie pas un gros budget.",
      "rep": "Des places, on en donne déjà à tout le monde. Ça ne pèse pas 80 000 €."
     },
@@ -344,7 +344,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "La garantie que le club gagnera le championnat.",
-     "pts": -20,
+     "pts": 0,
      "fb": "Ne jamais promettre ce qu'on ne maîtrise pas : le résultat sportif n'est pas une contrepartie.",
      "rep": "Gagner le championnat ? Je n'oserais même pas le promettre au président."
     }
@@ -402,13 +402,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je vise les entreprises qui sponsorisent déjà d'autres clubs ou événements sportifs de la région.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Bonne piste, elles croient au sport. Mais sans analyser leurs besoins, vous jouez à l'aveugle.",
      "rep": "Bonne intuition. Mais regardez aussi ce dont ils ont besoin, pas seulement ce qu'ils financent."
     },
     {
      "t": "Je vise directement les grandes marques nationales : plus elles sont grosses, plus elles peuvent payer.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Ça fait rêver, mais elles sont très sollicitées et loin du club. Peu de chances de réussite.",
      "rep": "Les grandes marques reçoivent cinquante dossiers par semaine. On est trop petits pour elles."
     },
@@ -420,7 +420,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je poste sur les réseaux : « Club cherche sponsor, contactez-nous ».",
-     "pts": -20,
+     "pts": 0,
      "fb": "On attend que le ballon arrive tout seul, et le club passe pour désespéré.",
      "rep": "Un message pareil, et tout le département saura qu'on est aux abois."
     }
@@ -480,13 +480,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je cherche le nom et le numéro direct du patron.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Indispensable, mais sans connaître son actualité, vous n'aurez rien d'intéressant à lui dire.",
      "rep": "Le numéro, c'est bien. Mais qu'est-ce que vous lui dites quand il décroche ?"
     },
     {
      "t": "Je regarde juste combien de salariés ils ont.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Une info utile, mais bien trop maigre pour préparer un rendez-vous.",
      "rep": "Quarante-cinq salariés… et ? C'est un peu court pour intéresser un patron."
     },
@@ -498,7 +498,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "J'appelle un salarié que je connais pour savoir ce que le patron pense des clubs de foot, et je le cite pendant l'appel.",
-     "pts": -20,
+     "pts": 0,
      "fb": "Utiliser des confidences d'un salarié peut le mettre en difficulté et vous décrédibiliser.",
      "rep": "Mêler un salarié à ça ? S'il l'apprend, c'est lui qui en fera les frais."
     }
@@ -529,13 +529,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Un mail personnalisé avec la plaquette du club, puis une relance par téléphone deux jours après.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Propre et pro. Mais le mail seul se perd souvent : c'est la relance qui fait la différence.",
      "rep": "Solide. Mais n'oublie pas la relance : c'est elle qui marque."
     },
     {
      "t": "J'appelle et je donne tout de suite les tarifs des packs sponsoring pour gagner du temps.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Parler prix avant d'avoir créé l'envie, c'est frapper au but depuis le rond central.",
      "rep": "Les tarifs d'entrée ? Tu viens de lui donner une raison de dire non."
     },
@@ -547,7 +547,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je débarque au garage sans prévenir, le samedi en plein rush.",
-     "pts": -20,
+     "pts": 0,
      "fb": "Mauvais timing, aucun rendez-vous : vous dérangez au lieu d'intéresser.",
      "rep": "Un samedi de rush ? Il t'aurait reçu entre deux clients mécontents."
     }
@@ -606,13 +606,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je demande l'adresse mail de M. Mercier pour lui écrire directement.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Ça peut marcher, mais vous laissez passer l'occasion de fixer un créneau d'appel.",
      "rep": "Je peux vous donner l'adresse générale. Il la regarde… quand il a le temps."
     },
     {
      "t": "« C'est personnel. » pour qu'elle me le passe plus vite.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Petit mensonge, gros risque : quand il découvrira le vrai sujet, la confiance est entamée.",
      "rep": "Personnel ? Bon… je lui dirai. Il n'aime pas trop les surprises, vous savez."
     },
@@ -624,7 +624,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "J'insiste lourdement : « Passez-le-moi, c'est urgent, je suis joueur pro ! »",
-     "pts": -20,
+     "pts": 0,
      "fb": "Arrogance au standard = fiche barrée. Elle en parlera à son patron.",
      "rep": "On ne me parle pas sur ce ton. Je note votre nom, soyez-en sûr."
     }
@@ -648,13 +648,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "« Bien sûr, je vous l'envoie et je vous rappelle mardi pour en parler. »",
-     "pts": 60,
+     "pts": 0,
      "fb": "Correct : vous gardez la main avec un rappel daté. Le rendez-vous aurait été mieux.",
      "rep": "Mardi, ça marche. Je regarderai votre plaquette d'ici là… normalement."
     },
     {
      "t": "« D'accord, je vous envoie ça. Bonne journée ! »",
-     "pts": 30,
+     "pts": 0,
      "fb": "La plaquette finira dans les mails non lus. Aucune suite prévue.",
      "rep": "Parfait, bonne journée."
     },
@@ -666,7 +666,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "« Si vous ne prenez pas le temps de m'écouter, tant pis pour vous. »",
-     "pts": -20,
+     "pts": 0,
      "fb": "Carton rouge : le prospect ne vous rappellera jamais.",
      "rep": "Pardon ? Eh bien tant pis pour moi, oui. Au revoir."
     }
@@ -690,13 +690,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je note le rendez-vous dans mon agenda.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Vous ne l'oublierez pas, mais lui peut-être. Un mail de confirmation sécurise tout.",
      "rep": "Ton agenda est à jour. Le sien, on n'en sait rien."
     },
     {
      "t": "J'en parle à mes coéquipiers à l'entraînement.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Partager, c'est bien. Mais rien n'est sécurisé auprès du prospect.",
      "rep": "Les copains sont contents pour toi. M. Mercier, lui, n'a rien reçu."
     },
@@ -708,7 +708,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "J'annonce sur les réseaux que le Garage Mercier va devenir notre sponsor.",
-     "pts": -20,
+     "pts": 0,
      "fb": "Annoncer avant même le rendez-vous : le prospect peut tout annuler.",
      "rep": "Le directeur vient de m'appeler, furieux : M. Mercier a vu la publication."
     }
@@ -738,13 +738,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "La plaquette générale du club, la même pour toutes les entreprises.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Ça présente le club, mais ça ne parle pas du garage.",
      "rep": "Ça présente bien le club. Mais où est le garage, dans ton dossier ?"
     },
     {
      "t": "Juste mon téléphone, tout est dans ma tête.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Risqué : sans support, vos chiffres manqueront de crédibilité.",
      "rep": "Tout dans la tête… Et les chiffres, tu les connais par cœur ?"
     },
@@ -756,7 +756,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Rien, je verrai sur place.",
-     "pts": -20,
+     "pts": 0,
      "fb": "Venir les mains vides chez un décideur, c'est perdre avant le coup d'envoi.",
      "rep": "Les mains vides ? Fais demi-tour, on reporte le rendez-vous."
     }
@@ -788,13 +788,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "J'arrive pile à l'heure, en tenue officielle du club.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Pas mal, mais pile à l'heure veut dire aucune marge en cas d'imprévu.",
      "rep": "Pile à l'heure… Tant qu'il n'y a pas de bouchon, ça passe."
     },
     {
      "t": "J'arrive 5 minutes en retard en prévenant par SMS.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Prévenir, c'est bien. Être en retard au premier rendez-vous, c'est un carton jaune.",
      "rep": "Il a lu ton SMS. Il t'attend à l'accueil, montre en main."
     },
@@ -806,7 +806,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "J'y vais avec six coéquipiers pour impressionner.",
-     "pts": -20,
+     "pts": 0,
      "fb": "Vous débarquez en commando, le prospect se sent piégé. Un ou deux interlocuteurs suffisent.",
      "rep": "À sept au rendez-vous ? Il va croire à un contrôle fiscal."
     }
@@ -830,13 +830,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "« Bonjour M. Mercier, merci de me recevoir. Je suis joueur au club et je viens vous présenter notre offre de partenariat. »",
-     "pts": 60,
+     "pts": 0,
      "fb": "Poli et clair. Il manque l'accroche sur son entreprise pour capter son attention.",
      "rep": "Merci d'être venu. Bon, allons dans mon bureau."
     },
     {
      "t": "Je raconte mon parcours de joueur pendant cinq minutes pour créer du lien.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Créer du lien, oui. Mais cinq minutes sur vous, ce sont cinq minutes où il ne parle pas de lui.",
      "rep": "Très intéressant… Bon, on en vient au fait ?"
     },
@@ -848,7 +848,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je finis mon message sur mon téléphone avant de lever la tête.",
-     "pts": -20,
+     "pts": 0,
      "fb": "Zéro engagement : le match est perdu avant le coup d'envoi.",
      "rep": "Je vois que vous êtes occupé. Moi aussi, d'ailleurs."
     }
@@ -872,13 +872,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "« Oui, c'était un match difficile. » et je n'en dis pas plus.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Correct, mais vous ne profitez pas du moment pour créer du lien.",
      "rep": "Hum. Bon, par ici."
     },
     {
      "t": "Je lui explique en détail pourquoi l'arbitre nous a volés.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Se plaindre de l'arbitre devant un futur partenaire, ça renvoie une image négative.",
      "rep": "L'arbitre, l'arbitre… Moi, j'ai surtout vu une défense en vacances."
     },
@@ -890,7 +890,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "« Vous y connaissez quelque chose, au foot ? »",
-     "pts": -20,
+     "pts": 0,
      "fb": "Vexer le prospect pour une blague : carton rouge direct.",
      "rep": "Pardon ? J'ai joué quinze ans en district, figurez-vous."
     }
@@ -921,13 +921,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je lui demande directement quel budget il peut consacrer au sponsoring.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Une info utile, mais trop tôt : d'abord ses objectifs, ensuite le budget.",
      "rep": "Mon budget ? Vous allez vite en besogne. Dites-moi d'abord ce que vous proposez."
     },
     {
      "t": "Je pose des questions fermées : « Vous aimez le foot ? Vous voulez plus de clients ? »",
-     "pts": 30,
+     "pts": 0,
      "fb": "Les questions fermées donnent des oui et des non, pas des informations.",
      "rep": "Oui… oui… non. Vous voulez savoir autre chose ?"
     },
@@ -939,7 +939,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je lui coupe la parole dès qu'il commence à parler de son entreprise.",
-     "pts": -20,
+     "pts": 0,
      "fb": "Ne pas écouter le prospect, c'est le perdre.",
      "rep": "Je disais donc… Non, laissez tomber."
     }
@@ -962,13 +962,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je présente nos trois packs (Bronze, Argent, Or) et toutes leurs contreparties en détail.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Structuré, mais centré sur votre catalogue. Reliez d'abord chaque contrepartie à son besoin.",
      "rep": "Trois formules, d'accord. Mais laquelle me sert vraiment ?"
     },
     {
      "t": "Je raconte l'histoire du club, ses titres et ses valeurs.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Ça crée de l'émotion, mais ça ne répond pas à sa question : qu'est-ce que j'y gagne ?",
      "rep": "Belle histoire. Mais moi, j'ai une concession à faire tourner."
     },
@@ -980,7 +980,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je lui dis que son concurrent est déjà intéressé, même si c'est faux.",
-     "pts": -20,
+     "pts": 0,
      "fb": "Le bluff détruit la confiance pour toujours s'il le découvre. Jamais de faux arguments.",
      "rep": "Ah bon, mon concurrent est intéressé ? Je l'appelle ce soir, on joue au golf ensemble."
     }
@@ -1003,13 +1003,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je rappelle tous les avantages du pack pour justifier le prix.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Défendre la valeur, c'est bien. Mais sans écouter son budget, vous risquez de le perdre.",
      "rep": "Je les ai lus, vos avantages. Le problème, c'est la ligne du bas."
     },
     {
      "t": "Je propose tout de suite 30 % de remise.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Vous lâchez du terrain sans rien obtenir en échange, et votre prix de départ paraît gonflé.",
      "rep": "30 % d'un coup ? Alors votre prix de départ, il était gonflé de combien ?"
     },
@@ -1021,7 +1021,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je me vexe : « Si vous ne croyez pas au club, tant pis pour vous. »",
-     "pts": -20,
+     "pts": 0,
      "fb": "Carton rouge : une objection n'est jamais une attaque personnelle.",
      "rep": "Je n'ai jamais dit ça. Mais maintenant, je commence à le penser."
     }
@@ -1079,13 +1079,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "« Très bien, je vous rappelle la semaine prochaine. »",
-     "pts": 60,
+     "pts": 0,
      "fb": "Vous gardez le contact, mais sans connaître le frein ni impliquer l'associé.",
      "rep": "Oui, rappelez-moi. Enfin, si j'ai une réponse d'ici là."
     },
     {
      "t": "« Prenez tout votre temps, revenez vers moi quand vous voulez. »",
-     "pts": 30,
+     "pts": 0,
      "fb": "Trop passif : sans date, le dossier risque de dormir dans un tiroir.",
      "rep": "C'est ça, je vous fais signe."
     },
@@ -1097,7 +1097,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je soupire et je range mes affaires sans rien dire.",
-     "pts": -20,
+     "pts": 0,
      "fb": "Vous montrez votre agacement : c'est le meilleur moyen de tout perdre.",
      "rep": "Un souci ? … Non ? Bon. Au revoir."
     }
@@ -1120,13 +1120,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je lui fais signer le contrat type du club tout de suite.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Efficace, mais sans récapitulatif ni relecture, les malentendus arrivent vite.",
      "rep": "Euh… je peux le relire avant ? Il y a quatre pages, quand même."
     },
     {
      "t": "Je lui dis que je reviens vers lui « un de ces jours » avec un contrat.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Le prospect est chaud maintenant : chaque jour d'attente refroidit l'accord.",
      "rep": "Un de ces jours ? Mon associé voulait signer ce soir."
     },
@@ -1138,7 +1138,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "J'annonce « Nouveau sponsor ! » sur les réseaux avant qu'il ait signé.",
-     "pts": -20,
+     "pts": 0,
      "fb": "C'est fêter un but que l'arbitre peut encore refuser.",
      "rep": "Mon associé vient de me montrer votre publication. On n'a encore rien signé !"
     }
@@ -1178,13 +1178,13 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "Je l'invite à un match en fin de saison pour le remercier.",
-     "pts": 60,
+     "pts": 0,
      "fb": "Joli geste, mais une seule fois, c'est trop peu pour fidéliser.",
      "rep": "Un match en fin de saison, c'est bien. Mais d'ici là, il nous aura oubliés."
     },
     {
      "t": "Je l'appelle seulement s'il y a un problème.",
-     "pts": 30,
+     "pts": 0,
      "fb": "Sans nouvelles positives, il oubliera vite pourquoi il a signé.",
      "rep": "Ne l'appeler qu'en cas de pépin ? Il va associer le club à ses problèmes."
     },
@@ -1196,7 +1196,7 @@ jauge : confiance du prospect, calculée à partir de l'étape « depuis » (0 =
     },
     {
      "t": "J'oublie les actions joueurs promises : il ne s'en rendra pas compte.",
-     "pts": -20,
+     "pts": 0,
      "fb": "Ne pas tenir ses engagements, c'est rompre le contrat et la confiance.",
      "rep": "Il vient de m'appeler : pas de journée recrutement, pas de renouvellement."
     }
@@ -1296,17 +1296,21 @@ function vkey(who, txt) { const s = who + '|' + txt; let h = 0x811c9dc5; for (le
 const vclean = t => String(t).replace(/[«»"]/g, '').trim();
 function vUnlock() { if (vUnlocked) return; vUnlocked = true; try { if (!vNow) { VA.src = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAACAAAA/oAR0dHR0dHR0dHR0dHYmJiYmJiYmJiYmJifHx8fHx8fHx8fHx8fJaWlpaWlpaWlpaWlrGxsbGxsbGxsbGxsbHLy8vLy8vLy8vLy8vl5eXl5eXl5eXl5eXl////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQC1AAAAAAAAAP6yysejgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ=='; const p = VA.play(); if (p) p.catch(() => {}); } } catch (e) {} }
 addEventListener('pointerdown', vUnlock, {once:true}); addEventListener('keydown', vUnlock, {once:true});
+function vSilent(c) { c.silent = true; c.t0 = performance.now(); c.tm = setTimeout(() => { if (vNow === c) vNext(); }, c.d[0] * 1000); }
 function vNext() {
   vNow = null; const c = vq.shift(); if (!c) return;
-  vNow = c; VA.src = 'voix/' + c.k + '.mp3';
-  const p = VA.play(); if (p) p.catch(() => { if (vNow === c) vNext(); });
+  vNow = c; if (!SND.on) return vSilent(c); // son coupé : la réplique se joue en silence, le personnage bouge quand même
+  VA.src = 'voix/' + c.k + '.mp3';
+  const p = VA.play(); if (p) p.catch(() => { if (vNow === c) vSilent(c); });
 }
+const vTime = () => !vNow ? 0 : vNow.silent ? (performance.now() - vNow.t0) / 1000 : VA.currentTime;
+const vPlaying = () => !!vNow && (vNow.silent ? vTime() < vNow.d[0] : !VA.paused);
 VA.addEventListener('ended', () => { if (vNow) vNext(); });
 VA.addEventListener('error', () => { if (vNow) vNext(); });
-function voiceStop() { vq = []; vNow = null; try { VA.pause(); } catch (e) {} }
+function voiceStop() { if (vNow) clearTimeout(vNow.tm); vq = []; vNow = null; try { VA.pause(); } catch (e) {} }
 function vPreload(list) { list.forEach(([w, t]) => { const k = vkey(w, vclean(t)); if (VOIXDATA[k]) try { fetch('voix/' + k + '.mp3').catch(() => {}); } catch (e) {} }); }
 function speak(txt, who = 'comm', queue = false) {
-  if (!SND.on || !txt) return;
+  if (!txt) return;
   const k = vkey(who, vclean(txt)), d = VOIXDATA[k];
   if (!queue) voiceStop();
   if (!d) return; // réplique sans enregistrement : on reste silencieux plutôt qu'une voix de robot
@@ -1314,8 +1318,8 @@ function speak(txt, who = 'comm', queue = false) {
 }
 /* ouverture de la bouche (0 à 1) et forme (a, o, e) pour le personnage qui parle, d'après l'enregistrement */
 function lipOf(who) {
-  if (!vNow || vNow.who !== who || VA.paused) return null;
-  const d = vNow.d, i = Math.floor(VA.currentTime * 25);
+  if (!vNow || vNow.who !== who || !vPlaying()) return null;
+  const d = vNow.d, i = Math.floor(vTime() * 25);
   if (i >= d[1].length) return {o:0, s:'a'};
   return {o:+d[1][i] / 9, s:d[2][i]};
 }
@@ -1371,7 +1375,7 @@ const SFXS = {
 function pop(txt, sub, color) { const p = $('pop'); p.innerHTML = esc(txt) + (sub ? `<small>${esc(sub)}</small>` : ''); p.style.color = color || 'var(--lime)'; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
 /* confiance du prospect : calculée à partir des réponses déjà verrouillées (rien à synchroniser en plus) */
 const J = S.jauge || null;
-const trustDelta = h => !h ? 0 : h.c == null ? -8 : h.p >= 100 ? 8 : h.p >= 60 ? 3 : h.p > 0 ? -5 : h.p === 0 ? -12 : -20;
+const trustDelta = h => !h ? 0 : h.p >= 100 ? 8 : h.c == null ? -8 : -6;
 function trustOf(T) { if (!J || !T) return null; let v = 40;
   for (let k = J.depuis || 0; k <= T.st && k < N; k++) v += trustDelta(T.hist[k]);
   return Math.max(0, Math.min(100, v)); }
@@ -1721,7 +1725,7 @@ function enterPhase(T) {
   else if (T.ph === 'reveal') { const r = T.hist[T.st]; if (!r) return;
     const rk = e.repPerso || e.perso, rt = repOf(e, r);
     twDelay = rt ? 2000 : 0;
-    setTimeout(() => { W_react(rk, r.p >= 60 ? 'nod' : r.p <= 0 ? 'shake' : null); if (rt) speak(rt, rk, true); }, 1800);
+    setTimeout(() => { W_react(rk, r.p >= 100 ? 'nod' : r.p <= 0 ? 'shake' : null); if (rt) speak(rt, rk, true); }, 1800);
     varFx();
     setTimeout(() => {
       if (r.p >= 100) { pop('BUT !', '+' + (r.p + r.b) + ' pts' + (T.ser >= 2 ? ' · série x' + T.ser : '')); cheer(); roar(.45); speak(pick(COMM.but)); if (T.ser >= 2) speak(COMM.serie(T.ser), 'comm', true); }
@@ -2242,7 +2246,7 @@ function frame(now) {
     W.cam.position.set(base.x + sway, base.y + bob, base.z);
     if (W.shakeT > 0) { W.shakeT -= dt; if (W.shakeK === 'shake') W.cam.position.x += Math.sin(t * 60) * .04 * W.shakeT; else W.cam.position.y += Math.abs(Math.sin(W.shakeT * 14)) * .08; }
     W.cam.lookAt(W.look); W.cam.rotateY(-W.yaw); W.cam.rotateX(-W.pitch);
-    for (const k in r.people) { const p = r.people[k], U = p.userData, talk = vNow ? (vNow.who === k && !VA.paused) : (speakerOf === k && speaking), ph = U.ph;
+    for (const k in r.people) { const p = r.people[k], U = p.userData, talk = vNow ? (vNow.who === k && vPlaying()) : (speakerOf === k && speaking), ph = U.ph;
       if (U.av) { animAvatar(U, k, talk, dt); continue; }
       U.tor.scale.y = 1 + Math.sin(t * 2 + ph) * .015;
       U.head.lookAt(W.cam.position); U.head.rotation.z += Math.sin(t * .7 + ph) * .03;
