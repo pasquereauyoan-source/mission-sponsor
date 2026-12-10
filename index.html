@@ -32,8 +32,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system
 .cardfx.y{background:linear-gradient(135deg,#ffe14d,#f5c400)}.cardfx.r{background:linear-gradient(135deg,#ff5a5a,#c8102e)}
 .cardfx.go{animation:cardin 1.9s ease-out forwards}
 @keyframes cardin{0%{opacity:0;transform:translate(-50%,40px) rotate(-30deg) scale(.5)}20%{opacity:1;transform:translate(-50%,0) rotate(8deg) scale(1.1)}30%{transform:translate(-50%,0) rotate(0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
-.sndb{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(58vh + 22px);z-index:4;min-height:36px;font-size:13px;padding:4px 12px;background:#000a;color:#fff;border:1px solid #fff4}
-@media(min-width:701px){.sndb{bottom:auto;top:14px}}
+.btn.sndb{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 84px);z-index:4;min-height:32px;font-size:12px;padding:3px 10px;background:#000a;color:#fff;border:1px solid #fff4}
+@media(min-width:701px){.btn.sndb{bottom:auto;top:14px}}
+.btn.vrb{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 84px);z-index:4;min-height:32px;font-size:12px;padding:3px 10px;background:#000a;color:#fff;border:1px solid #d4ff3a88}
+.btn.vrb.on{background:#d4ff3a;color:#06110d}
+@media(min-width:701px){.btn.vrb{bottom:auto;top:14px;left:auto;right:150px}}
+.vrhint{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:5;background:#000c;color:#fff;padding:12px 18px;border-radius:14px;font:600 15px Barlow,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}
+.vrhint.go{opacity:1}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));pointer-events:none}
 #ui>*{pointer-events:auto}
 #ui>.grow{flex:1;pointer-events:none}
@@ -124,6 +129,10 @@ details.docd summary:focus-visible{outline:3px solid var(--lime);outline-offset:
 @keyframes tup{40%{box-shadow:0 0 0 3px var(--lime)}}@keyframes tdn{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 /* rendu plus cinéma : vignette sur la scène 3D */
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+#vig::after{content:'';position:absolute;inset:-50%;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+body.immersion #vig{background:radial-gradient(ellipse at 50% 48%,transparent 48%,rgba(0,0,0,.75) 100%)}
+@media(prefers-reduced-motion:reduce){#vig::after{animation:none}}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:6px 0 10px}
 .res div{background:#ffffff0d;border-radius:12px;padding:8px 12px;font-size:14px}
 .res b{display:block;font:700 28px/1.1 Oswald,sans-serif;color:var(--lime)}
@@ -183,6 +192,8 @@ input.name:focus{border-color:var(--tc)}
 <div class="var" id="var"><b>VAR</b><span>Vérification en cours…</span></div>
 <div class="cardfx" id="cardfx"></div>
 <button class="btn ghost sm sndb" id="snd" hidden>Son : activé</button>
+<button class="btn ghost sm vrb" id="vr" hidden>Immersion 360°</button>
+<div class="vrhint" id="vrhint">Bougez votre téléphone (ou glissez le doigt) pour regarder tout autour de vous</div>
 <div id="ui">
   <header class="hud" id="hud" hidden>
     <div class="tm" id="hL"><span id="hLn">Équipe</span><b id="hLs">0</b></div>
@@ -1749,7 +1760,7 @@ card.addEventListener('click', ev => {
    ACCUEIL ET NAVIGATION
    ====================================================================== */
 let view = '', demo = false;
-function sndUi() { const b = $('snd'); b.hidden = !me; b.textContent = 'Son : ' + (SND.on ? 'activé' : 'coupé'); }
+function sndUi() { const b = $('snd'); b.hidden = !me; $('vr').hidden = !me || !W; b.textContent = 'Son : ' + (SND.on ? 'activé' : 'coupé'); }
 $('snd').addEventListener('click', () => { SND.on = !SND.on; store.set('ms2-son', SND.on); if (SND.on) audioInit(); else { crowd(0, .1); applyAmb(); voiceStop(); } sndUi(); });
 addEventListener('pointerdown', () => audioInit(), {once:true});
 function demoView() {
@@ -1938,6 +1949,53 @@ function init3D() {
   const COACH = () => human({suit:0x0f5e3a, pants:0x0b3d27, shirt:0x0f5e3a, jacket:false, skin:0xd9a57c, hair:0x3a2a1c, hairStyle:'court', logo:crest});
   const MER = (o = {}) => human(Object.assign({suit:0x4b5058, shirt:0xbcd3ea, skin:0xe6b996, hair:0x9a9a9a, hairStyle:'degarni', glasses:true, eyes:0x41627a}, o));
 
+
+  /* ---- habillage à 360° : derrière le joueur, les lieux ne sont plus vides (porte, photos, écharpes, horloge…) ---- */
+  const TX2 = {
+    team: () => CT(512, 340, (g, w, h) => { const sk = g.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#6b8fb3'); sk.addColorStop(.55, '#a9c2d6'); sk.addColorStop(.56, '#2f8a4c'); sk.addColorStop(1, '#25723e'); g.fillStyle = sk; g.fillRect(0, 0, w, h);
+      for (let row = 0; row < 2; row++) for (let i = 0; i < 8; i++) { const x = 40 + i*60 + row*30, y = 120 + row*90, s = row ? 1.1 : 1;
+        g.fillStyle = ['#c99a73','#8d5a3b','#e6b996','#5c3a24'][(i + row) % 4]; g.beginPath(); g.arc(x, y, 13*s, 0, 7); g.fill();
+        g.fillStyle = i === 3 && !row ? '#e6c35a' : '#0f7a4a'; g.fillRect(x - 20*s, y + 14*s, 40*s, 50*s); g.fillStyle = '#d4ff3a'; g.fillRect(x - 20*s, y + 30*s, 40*s, 4); g.fillStyle = '#fff'; g.fillRect(x - 16*s, y + 64*s, 32*s, 22*s); }
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, h - 40, w, 40); g.fillStyle = '#fff'; font(g, 22, 600, 'Barlow'); g.textAlign = 'center'; g.fillText((S.club || 'Le club') + ' · Saison 2025-2026 · Champions de groupe', w/2, h - 14); }),
+    action: (k) => CT(512, 340, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#07101a'); gr.addColorStop(.4, '#13324a'); gr.addColorStop(.42, '#27864a'); gr.addColorStop(1, '#1c6a39'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 900; i++) { g.fillStyle = ['#fff','#d4ff3a','#0f7a4a','#ff4352'][i % 4]; g.globalAlpha = .3 + Math.random()*.4; g.fillRect(Math.random()*w, 30 + Math.random()*100, 2, 2); } g.globalAlpha = 1;
+      const px = k ? 300 : 200; g.fillStyle = '#0f7a4a'; g.fillRect(px - 18, 170, 36, 60); g.fillStyle = '#c99a73'; g.beginPath(); g.arc(px, 155, 14, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(px - 16, 230, 32, 22);
+      g.strokeStyle = '#111'; g.lineWidth = 10; g.beginPath(); g.moveTo(px - 8, 250); g.lineTo(px - 30, 300); g.moveTo(px + 8, 250); g.lineTo(px + 40, 280); g.stroke();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(px + 62, 278, 11, 0, 7); g.fill();
+      if (k) { g.fillStyle = '#ff4352'; g.fillRect(120, 180, 32, 56); g.fillStyle = '#5c3a24'; g.beginPath(); g.arc(136, 165, 13, 0, 7); g.fill(); }
+      g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, h - 34, w, 34); g.fillStyle = '#fff'; font(g, 20, 600, 'Barlow'); g.fillText(k ? 'La remontée, mai 2025' : 'Derby, 87e minute', 14, h - 11); }),
+    clock: () => CT(256, 256, (g, w) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.lineWidth = 12; g.strokeStyle = '#0f7a4a'; g.stroke();
+      g.fillStyle = '#222'; for (let i = 0; i < 12; i++) { g.save(); g.translate(128, 128); g.rotate(i * Math.PI / 6); g.fillRect(-3, -104, 6, i % 3 ? 12 : 22); g.restore(); }
+      crestDraw(g, 128, 170, .18); const hand = (a, l, wd) => { g.save(); g.translate(128, 128); g.rotate(a); g.fillRect(-wd/2, -l, wd, l + 10); g.restore(); };
+      hand(Math.PI * 2 * (2/12 + 1/24), 58, 9); hand(Math.PI, 88, 6); g.fillStyle = '#ff4352'; hand(Math.PI * .3, 95, 2); }),
+    scarf: () => CT(512, 64, (g, w, h) => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#d4ff3a' : '#0f7a4a'; g.fillRect(i*32, 0, 32, h); } g.fillStyle = '#fff'; font(g, 36); g.textAlign = 'center'; g.fillText((S.club || 'ALLEZ').toUpperCase(), w/2, 46); }),
+    exit: () => CT(256, 96, (g, w, h) => { g.fillStyle = '#0a8a3c'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; font(g, 46); g.fillText('SORTIE', 80, 64); g.fillRect(24, 30, 26, 40); g.fillStyle = '#0a8a3c'; g.fillRect(30, 36, 14, 34); }),
+    plan: () => CT(512, 340, (g, w, h) => { g.fillStyle = '#1c6a39'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(20, 20, w - 40, h - 40); g.beginPath(); g.moveTo(w/2, 20); g.lineTo(w/2, h - 20); g.stroke(); g.beginPath(); g.arc(w/2, h/2, 46, 0, 7); g.stroke(); g.strokeRect(20, h/2 - 80, 70, 160); g.strokeRect(w - 90, h/2 - 80, 70, 160);
+      g.fillStyle = '#fff'; font(g, 22, 600, 'Barlow'); g.fillText('Plan du stade · tribune partenaires →', 34, 46); }),
+  };
+  const team = TX2.team(), clockT = TX2.clock(), scarfT = TX2.scarf(), exitT = TX2.exit(), act0 = TX2.action(0), act1 = TX2.action(1);
+  function framed(g, w, hh, tex, x, y, z, ry, col = 0x1a1d20) { const f = new THREE.Group(); f.add(B(w + .08, hh + .08, .03, M(col, {roughness:.4, metalness:.3}), 0, -(hh + .08)/2, 0)); f.add(Pl(w, hh, tex, 0, 0, .02, 0, true)); f.position.set(x, y, z); f.rotation.y = ry; g.add(f); return f; }
+  function dress(g, w, d, h, o = {}) {
+    const bz = d/2 - .02, back = Math.PI, L = Math.PI/2, Rr = -Math.PI/2, base = M(o.skirt || 0x2a2622, {roughness:.6});
+    // plinthes tout autour
+    g.add(B(w, .1, .02, base, 0, 0, -d/2 + .01)); g.add(B(w, .1, .02, base, 0, 0, d/2 - .01)); g.add(B(.02, .1, d, base, -w/2 + .01, 0, 0)); g.add(B(.02, .1, d, base, w/2 - .01, 0, 0));
+    // porte du fond avec poignée et panneau sortie
+    const dx = o.doorX != null ? o.doorX : -w/4, dm = M(o.door || 0x6b4a33, {roughness:.5}), fm = M(0xdedad2, {roughness:.5});
+    const door = new THREE.Group(); door.add(B(1, 2.1, .05, dm, 0, 0, 0)); door.add(B(1.16, .08, .08, fm, 0, 2.1, 0)); door.add(B(.08, 2.18, .08, fm, -.54, 0, 0)); door.add(B(.08, 2.18, .08, fm, .54, 0, 0));
+    door.add(B(.7, .9, .01, M(o.door || 0x6b4a33, {roughness:.35}), 0, 1.05, .03)); door.add(B(.14, .03, .05, M(0xc9c9c9, {metalness:.9, roughness:.2}), .36, 1, .05)); door.add(Pl(.36, .14, exitT, 0, 2.36, .03, 0, true));
+    door.position.set(dx, 0, bz); door.rotation.y = back; g.add(door);
+    // photo d'équipe, horloge, écharpes
+    framed(g, 1.1, .74, team, dx + 1.7 > w/2 - .9 ? dx - 1.7 : dx + 1.7, 1.9, bz - .01, back);
+    g.add(Pl(.42, .42, clockT, o.clockX != null ? o.clockX : w/2 - .9, h - .6, bz - .02, back, true));
+    if (o.scarves !== false) for (let i = 0; i < 3; i++) { const s = Pl(1.2, .16, scarfT, -w/2 + .9 + i*1.35, h - .32 - (i % 2)*.05, bz - .03, back, true); s.rotation.z = (i % 2 ? .05 : -.05); g.add(s); }
+    // côtés, près du fond : photos de match et petit meuble
+    framed(g, .9, .6, act0, -w/2 + .03, 1.7, d/2 - 1.1, L); framed(g, .9, .6, act1, w/2 - .03, 1.7, d/2 - 1.1, Rr);
+    if (o.cabinet !== false) { const cb = new THREE.Group(); cb.add(B(1.2, .85, .45, M(o.cab || 0xe8e4dc, {roughness:.6}), 0, 0, 0));
+      for (let i = 0; i < 4; i++) cb.add(B(.07, .3, .24, [0x0f7a4a, 0xd4ff3a, 0x3b82ff, 0xffffff][i], -.4 + i*.09, .85, 0));
+      const ball = Sph(.11, M(TX.ball()), .35, .96, 0); cb.add(ball); cb.position.set(w/2 - .3, 0, d/2 - .9); cb.rotation.y = Rr; g.add(cb); }
+    if (o.ballBag) { const bag = new THREE.Group(); for (let i = 0; i < 5; i++) bag.add(Sph(.11, M(TX.ball()), (i % 3 - 1)*.2, .12 + Math.floor(i/3)*.18, (i % 2)*.12)); bag.position.set(-w/2 + .6, 0, d/2 - .6); g.add(bag); }
+  }
+
   /* ---- les lieux ---- */
   const ROOMS = {};
   function mk(key, x, build) { const g = new THREE.Group(); g.position.set(x, 0, 0); g.visible = false; scene.add(g); const r = {g, people:{}, anim:null, cam:V(0, 1.6, 2), look:V(0, 1.5, -2)}; build(g, r); ROOMS[key] = r;
@@ -1948,6 +2006,7 @@ function init3D() {
 
   mk('directeur', 0, (g, r) => {
     shell(g, 7, 6.5, 3.1, M(parquet, {roughness:.5}), TX.wall('#20382d', '#2a4a3b'));
+    dress(g, 7, 6.5, 3.1, {ballBag:true, cab:0x4a2c18});
     win(g, .2, 1.75, -3.24, 4, 1.9, stadiumNight);
     g.add(Pl(1, 1, crest, -2.6, 2.25, -3.23, 0, true));
     g.add(Pl(.8, 1, TX.jersey('10', 'CAPITAINE', '#0f7a4a', '#d4ff3a'), -3.48, 1.75, -1.2, Math.PI/2));
@@ -1965,6 +2024,7 @@ function init3D() {
   });
   mk('tactique', 60, (g, r) => {
     shell(g, 8, 6.5, 3, M(TX.carpet('#2b3134')), TX.wall('#e7e9e6', '#f4f5f2'));
+    dress(g, 8, 6.5, 3, {ballBag:true});
     g.add(Pl(3.4, 1.7, TX.board(), 0, 1.65, -3.22, 0, true)); g.add(B(3.5, .06, .12, 0x888888, 0, .78, -3.2));
     g.add(Pl(1.6, .9, TX.screen('Prospects', ['Garage Mercier · 45 salariés', 'Boulangerie Roux · 12 salariés', 'Transports Lebrun · 80 salariés', 'Banque locale · agence'], '#0f7a4a'), -3.95, 1.7, -.5, Math.PI/2, true));
     g.add(B(2.4, .05, 1.2, M(0xf1f1ef), 0, .74, .1)); g.add(C(.05, .05, .72, 0x444444, 0, 0, .1));
@@ -1978,6 +2038,7 @@ function init3D() {
   });
   mk('standard', 120, (g, r) => {
     shell(g, 6, 5, 2.9, M(TX.carpet('#3b3f45')), TX.wall('#dfe3e0', '#eef1ef'));
+    dress(g, 6, 5, 2.9, {});
     win(g, 0, 1.7, -2.49, 3.6, 1.5, TX.stadium(true));
     g.add(B(1.8, .05, .9, wood, 0, .74, -.2)); g.add(B(.05, .72, .85, wood, -.85, 0, -.2)); g.add(B(.05, .72, .85, wood, .85, 0, -.2));
     laptop(g, .1, .8, -.25, TX.screen('Fiche prospect', [(S.entreprise || 'Prospect') + ' · 45 salariés', 'Nouvelle concession ouverte', 'Recrute : mécaniciens', 'Décideur : M. Mercier']), 0);
@@ -2007,12 +2068,25 @@ function init3D() {
     inside.add(R(B(.06, .9, .08, dark, -.65, 1.05, -.6), 'z', .35)); inside.add(R(B(.06, .9, .08, dark, 1.45, 1.05, -.6), 'z', -.35));
     inside.add(B(2.4, .08, .6, dark, .4, 1.85, -.2)); inside.add(B(.24, .07, .02, 0x333333, .4, 1.68, -.45));
     inside.add(B(.55, .5, .55, M(0x222428), .9, .3, .3));
+    { // habitacle complet : portières vitrées, sièges, banquette arrière, lunette, toit (pour regarder autour)
+      const seat = M(0x2a2d33, {roughness:.9}), glass = new THREE.MeshStandardMaterial({color:0x8fb3c9, transparent:true, opacity:.12, roughness:.05, metalness:.2});
+      inside.add(B(.55, .75, .14, seat, .9, .78, .6)); inside.add(B(.3, .22, .1, seat, .9, 1.55, .62));
+      for (const sx of [-.69, 1.49]) { inside.add(B(.04, .55, 2.6, dark, sx, .45, .65)); inside.add(B(.06, .05, 2.6, M(0x3a3d42), sx, 1.0, .65));
+        const gl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .7), glass); gl.position.set(sx, 1.38, .65); gl.rotation.y = Math.PI/2; inside.add(gl);
+        inside.add(B(.05, .75, .08, dark, sx, 1.03, .7)); inside.add(B(.05, .05, .25, M(0x8a8f96, {metalness:.8, roughness:.3}), sx + (sx < 0 ? .03 : -.03), .82, .1)); }
+      inside.add(B(2.1, .42, .55, seat, .4, .3, 1.45)); inside.add(B(2.1, .7, .14, seat, .4, .72, 1.72));
+      for (const hx of [-.25, .4, 1.05]) inside.add(B(.26, .2, .1, seat, hx, 1.45, 1.74));
+      inside.add(B(2.2, .06, 2.3, M(0x3a3d42, {roughness:1}), .4, 1.85, 1.0));
+      inside.add(B(2.2, .12, .1, dark, .4, 1.1, 1.95)); const rw = new THREE.Mesh(new THREE.PlaneGeometry(2, .62), glass); rw.position.set(.4, 1.5, 1.95); inside.add(rw);
+      const sc = Pl(1.1, .14, scarfT, .4, 1.25, 1.9, Math.PI, true); inside.add(sc); // écharpe du club sur la plage arrière
+      inside.add(Sph(.11, M(TX.ball()), 1.2, .62, 1.4)); }
     const l = new THREE.PointLight(0x9fd0ff, .5, 4); l.position.set(.3, 1.2, -.3); inside.add(l); const l2 = new THREE.PointLight(0xffd9a0, .5, 30); l2.position.set(0, 6, -20); g.add(l2);
     r.cam = V(-.4, 1.34, .2); r.look = V(-.4, 1.25, -10);
     r.anim = (t, dt) => { road.offset.y -= dt * 2.2; for (const m of moving) { m.position.z += dt * 18; if (m.position.z > 8) m.position.z -= 280; } wheel.rotation.z = Math.sin(t * .7) * .08; };
   });
   mk('showroom', 240, (g, r) => {
     shell(g, 14, 11, 4.4, M(TX.tiles(), {roughness:.25, metalness:.15}), TX.wall('#dcdfe2', '#f1f2f3'), 0xf3f3f3);
+    dress(g, 14, 11, 4.4, {door:0x9aa1a6, scarves:false});
     win(g, 0, 2.2, -5.49, 12, 3.6, TX.city());
     g.add(Pl(5, 1, TX.sign((S.entreprise || 'Entreprise').toUpperCase(), '#c8102e', '#ffffff'), 0, 3.7, -5.4, 0, true));
     g.add(car(0xc8102e, -4, -2.5, .5)); g.add(car(0xf2f2f2, 4.2, -2.2, -.6)); g.add(car(0x1d2e4a, -5, 2.5, 1.8, .95));
@@ -2025,6 +2099,7 @@ function init3D() {
   });
   mk('reunion', 300, (g, r) => {
     shell(g, 7, 6.5, 2.9, M(TX.carpet('#28313c')), TX.wall('#cfd4d8', '#e3e6e8'));
+    dress(g, 7, 6.5, 2.9, {});
     g.add(B(2.9, 1.65, .06, 0x111111, 0, 1.05, -3.2)); g.add(Pl(2.8, 1.55, TX.slide(), 0, 1.875, -3.16, 0, true));
     g.add(B(1.6, .06, 4, M(0xece9e3, {roughness:.4}), 0, .74, -.3)); g.add(B(1.2, .72, .1, 0x777777, 0, 0, -.3));
     for (let i = 0; i < 3; i++) { chair(g, -1.1, -1.5 + i*1.1, Math.PI/2, 0x2a2a2a); chair(g, 1.1, -1.5 + i*1.1, -Math.PI/2, 0x2a2a2a); }
@@ -2038,6 +2113,7 @@ function init3D() {
   });
   mk('prospect', 360, (g, r) => {
     shell(g, 6, 5.5, 2.8, M(parquet, {roughness:.5}), TX.wall('#c9c2b6', '#ddd7cc'));
+    dress(g, 6, 5.5, 2.8, {scarves:false, cab:0x4a2c18});
     win(g, 0, 1.7, -2.74, 3.4, 1.5, TX.workshop());
     g.add(B(2.2, .06, 1, wood, 0, .74, -.4)); g.add(B(2.1, .72, .06, wood, 0, 0, .05));
     g.add(R(Pl(.42, .58, TX.paper('PROPOSITION', '15 000 €'), .1, .775, -.2), 'x', -Math.PI/2));
@@ -2051,6 +2127,7 @@ function init3D() {
   });
   mk('vip', 420, (g, r) => {
     shell(g, 10, 7, 3.2, M(TX.carpet('#0f3d29')), TX.wall('#1b1f24', '#262b31'), 0x22262b);
+    dress(g, 10, 7, 3.2, {door:0x1a1d20, cab:0x1a1d20});
     win(g, 0, 1.8, -3.49, 9.4, 2.6, stadiumNight);
     g.add(Pl(3.6, .9, TX.banner(), -4.98, 2.3, 0, Math.PI/2, true));
     g.add(Pl(.9, 1.15, TX.jersey('', (S.entreprise || '').toUpperCase(), '#0f7a4a', '#ffffff'), 4.98, 1.75, -.3, -Math.PI/2));
@@ -2068,6 +2145,7 @@ function init3D() {
 
   mk('vestiaire', 480, (g, r) => {
     shell(g, 8, 7, 3, M(rep(TX.tiles(), 8, 8), {roughness:.35}), TX.wall('#0f4a31', '#13603f'));
+    dress(g, 8, 7, 3, {ballBag:true, cabinet:false, door:0x0f5e3a});
     const names = ['MARTIN','DIALLO','LEROY','SILVA','KONÉ','BERNARD','MOREAU'];
     for (let i = 0; i < 7; i++) { const x = -3.3 + i*1.1;
       g.add(B(1.02, 2.3, .55, wood, x, 0, -3.22)); g.add(B(.9, 2.1, .05, M(0x0b1c15), x, .15, -2.95));
@@ -2111,6 +2189,9 @@ function init3D() {
     const glowT = CT(128, 128, (c) => { const rg = c.createRadialGradient(64, 64, 2, 64, 64, 64); rg.addColorStop(0, 'rgba(255,255,240,1)'); rg.addColorStop(.3, 'rgba(255,245,210,.5)'); rg.addColorStop(1, 'rgba(255,245,210,0)'); c.fillStyle = rg; c.fillRect(0, 0, 128, 128); });
     for (const [x, z] of [[-40, -28], [40, -28], [-40, 28], [40, 28]]) { g.add(C(.5, .7, 30, 0x3a4246, x, 0, z, 10)); g.add(B(6, 3, .6, M(0xffffff, {emissive:0xfff8e0, emissiveIntensity:2}), x, 30, z));
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:glowT, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true})); sp.scale.set(26, 26, 1); sp.position.set(x, 31.5, z); g.add(sp); }
+    { const glow = CT(128, 128, (c, w) => { const rg = c.createRadialGradient(64, 64, 0, 64, 64, 64); rg.addColorStop(0, 'rgba(255,252,235,1)'); rg.addColorStop(.12, 'rgba(255,245,210,.85)'); rg.addColorStop(.4, 'rgba(255,235,190,.18)'); rg.addColorStop(1, 'rgba(255,235,190,0)'); c.fillStyle = rg; c.fillRect(0, 0, w, w); });
+      const gm = new THREE.SpriteMaterial({map:glow, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, toneMapped:false});
+      for (const [x, z] of [[-40, -28], [40, -28], [-40, 28], [40, 28]]) { const sp = new THREE.Sprite(gm); sp.position.set(x, 31.5, z + (z < 0 ? 1 : -1)); sp.scale.set(26, 26, 1); g.add(sp); } } // éclat des projecteurs
     const sun = new THREE.DirectionalLight(0xfff3dc, .7); sun.position.set(-20, 40, 25); sun.target.position.set(0, 0, 0); g.add(sun.target); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left:-12, right:12, top:12, bottom:-12, far:90}); g.add(sun);
     const fill = new THREE.PointLight(0xdfe8ff, .35, 60); fill.position.set(0, 10, 12); g.add(fill);
     for (const sx of [-1, 1]) { const gl = new THREE.Group(); const pm = M(0xffffff, {roughness:.3}); gl.add(C(.07, .07, 2.44, pm, 0, 0, -3.66)); gl.add(C(.07, .07, 2.44, pm, 0, 0, 3.66)); const bar = C(.07, .07, 7.32, pm, 0, 2.44, 0); bar.rotation.x = Math.PI/2; bar.position.y = 2.44; gl.add(bar);
@@ -2173,8 +2254,9 @@ function init3D() {
   const size = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 60; frameView(); };
   addEventListener('resize', size); size();
   new ResizeObserver(frameView).observe(card);
-  canvas.addEventListener('pointerdown', e => { W.drag = {x:e.clientX, y:e.clientY, yaw:W.yaw, pitch:W.pitch}; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', e => { if (!W.drag) return; W.yaw = Math.max(-1.2, Math.min(1.2, W.drag.yaw + (e.clientX - W.drag.x) * .004)); W.pitch = Math.max(-.4, Math.min(.4, W.drag.pitch + (e.clientY - W.drag.y) * .003)); });
+  try { sndUi(); } catch (e) {}
+  canvas.addEventListener('pointerdown', e => { W.drag = {x:e.clientX, y:e.clientY, yaw:W.yaw, pitch:W.pitch, y0:W.gyro ? W.gyro.y0 : null}; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (!W.drag) return; W.yaw = W.drag.yaw + (e.clientX - W.drag.x) * .005; W.pitch = Math.max(-.7, Math.min(.7, W.drag.pitch + (e.clientY - W.drag.y) * .004)); if (W.gyro && W.drag.y0 != null) W.gyro.y0 = W.drag.y0 + (e.clientX - W.drag.x) * .005; });
   const end = () => { W.drag = null; }; canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
 }
 function frameView() {
@@ -2183,6 +2265,21 @@ function frameView() {
   const shift = Math.max(0, (ui - top) / 2) * .85;
   W.cam.setViewOffset(w, h, 0, shift, w, h); W.cam.updateProjectionMatrix();
 }
+/* immersion 360° : plein écran + gyroscope (le téléphone devient la tête du joueur) ; sur ordinateur, glisser la souris */
+function gyroEuler(a, b, gm, so) { const D = Math.PI / 180, e = new THREE.Euler(b * D, a * D, -gm * D, 'YXZ'), q = new THREE.Quaternion().setFromEuler(e);
+  q.multiply(new THREE.Quaternion(-Math.sqrt(.5), 0, 0, Math.sqrt(.5))); q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -so * D));
+  return new THREE.Euler().setFromQuaternion(q, 'YXZ'); }
+function onGyro(ev) { if (!W || !W.gyro || ev.alpha == null) return; const so = (screen.orientation && screen.orientation.angle) || window.orientation || 0, e = gyroEuler(ev.alpha, ev.beta, ev.gamma, so);
+  if (W.gyro.y0 == null) { W.gyro.y0 = e.y + W.yaw; } W.yaw = W.gyro.y0 - e.y; W.pitch = Math.max(-1.1, Math.min(1.1, -e.x)); }
+async function vrToggle() {
+  if (!W) return; const on = !W.free; W.free = on; $('vr').classList.toggle('on', on); $('vr').textContent = on ? 'Quitter l’immersion' : 'Immersion 360°';
+  if (on) { try { const de = document.documentElement; if (de.requestFullscreen && !document.fullscreenElement) await de.requestFullscreen({navigationUI:'hide'}); } catch (e) {}
+    try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) { const p = await DeviceOrientationEvent.requestPermission(); if (p !== 'granted') throw 0; }
+      if (window.DeviceOrientationEvent && matchMedia('(pointer:coarse)').matches) { W.gyro = {y0:null}; addEventListener('deviceorientation', onGyro); } } catch (e) { W.gyro = null; }
+    const hn = $('vrhint'); hn.classList.add('go'); setTimeout(() => hn.classList.remove('go'), 3500); document.body.classList.add('immersion'); }
+  else { W.gyro = null; removeEventListener('deviceorientation', onGyro); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} document.body.classList.remove('immersion'); }
+}
+$('vr').addEventListener('click', vrToggle);
 let sceneKey = null;
 function goScene(key, who, after) {
   speakerOf = who;
@@ -2190,11 +2287,13 @@ function goScene(key, who, after) {
   const r = W.ROOMS[key] || W.ROOMS.directeur;
   if (sceneKey === key) { if (after) after(); return; }
   const first = sceneKey == null; sceneKey = key;
-  const swap = () => { for (const k in W.ROOMS) W.ROOMS[k].g.visible = W.ROOMS[k] === r; W.cur = r; W.cam.position.copy(r.cam).add(r.g.position); W.look.copy(r.look).add(r.g.position); W.yaw = W.pitch = 0; };
+  const swap = () => { for (const k in W.ROOMS) W.ROOMS[k].g.visible = W.ROOMS[k] === r; W.cur = r; W.cam.position.copy(r.cam).add(r.g.position); W.look.copy(r.look).add(r.g.position); W.yaw = W.pitch = 0; if (W.gyro) W.gyro.y0 = null;
+    if (key !== 'voiture') { W.walk = {t:0, d:key === 'stade' ? 3.2 : 1.7, off:key === 'stade' ? new THREE.Vector3(0, 0, 12) : new THREE.Vector3(.25, 0, 1.6)}; steps(key === 'stade' ? 7 : 4, key === 'stade' ? .42 : .38); } };
   if (first) { swap(); ambience(key); if (after) after(); return; }
   const wp = $('wipe'); wp.classList.remove('go'); void wp.offsetWidth; wp.classList.add('go'); whoosh(); setTimeout(() => { swap(); if (after) after(); }, 430);
   ambience(key);
 }
+function steps(n, gap) { for (let i = 0; i < n; i++) { beep(70 + Math.random()*20, .07, 'triangle', .07, .15 + i*gap); beep(1400, .02, 'square', .006, .15 + i*gap); } }
 function shake(k) { if (W) { W.shakeT = .6; W.shakeK = k; } }
 function confetti() { if (W) W.confT = 0; }
 
@@ -2240,8 +2339,10 @@ function frame(now) {
   if (me && ST) { const T = myT(); if (T && T.ph === 'question' && T.left != null) { const left = Math.max(0, T.left - (now - stAt) / 1000); const c = $('clock'); c.textContent = fmt(Math.ceil(left)); c.classList.toggle('hot', left <= 10); }
     else if (T) { $('clock').textContent = T.ph === 'fin' ? 'FIN' : fmt(S.temps); $('clock').classList.remove('hot'); } }
   if (W && W.cur) {
-    const r = W.cur, base = r.cam.clone().add(r.g.position);
-    if (!W.drag) { W.yaw *= .96; W.pitch *= .96; }
+    const r = W.cur, base = r.cam.clone().add(r.g.position); let wb = 0;
+    if (W.walk) { W.walk.t += dt; const k = Math.min(1, W.walk.t / W.walk.d), ez = 1 - Math.pow(1 - k, 3); base.addScaledVector(W.walk.off, 1 - ez); wb = Math.abs(Math.sin(W.walk.t * 8.5)) * .035 * (1 - ez); if (k >= 1) W.walk = null; }
+    base.y += wb;
+    if (!W.drag && !W.gyro && !W.free) { W.yaw *= .96; W.pitch *= .96; }
     const bob = Math.sin(t * 1.3) * .012, sway = Math.sin(t * .5) * .02;
     W.cam.position.set(base.x + sway, base.y + bob, base.z);
     if (W.shakeT > 0) { W.shakeT -= dt; if (W.shakeK === 'shake') W.cam.position.x += Math.sin(t * 60) * .04 * W.shakeT; else W.cam.position.y += Math.abs(Math.sin(W.shakeT * 14)) * .08; }
