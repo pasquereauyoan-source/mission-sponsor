@@ -1603,7 +1603,7 @@ function hostReset() {
 const linkFor = t => location.href.split('#')[0] + '#' + t + (inClaude() ? '' : '-' + H.code + '-' + H.b);
 const phaseTxt = T => T.ph === 'attente' ? 'Au vestiaire' : T.ph === 'intro' ? 'Dans le bureau du directeur' : T.ph === 'fin' ? 'Match terminé' :
   'Q' + (T.st+1) + ' · ' + S.etapes[T.st].lieu + (T.ph === 'question' ? ' · vote en cours' : T.ph === 'reveal' ? ' · verdict' : ' · lit la situation');
-let confirmReset = false, dashHtml = '';
+let confirmReset = false, confirmNew = false, dashHtml = '';
 function drawDash() {
   if (view !== 'formateur' || !H) return;
   const st = hostPublic(), sc = TEAMS.map(t => st.teams[t].tot);
@@ -1627,12 +1627,12 @@ function drawDash() {
         return `<span title="${esc(e.titre)}" class="${T.st === k && T.ph !== 'fin' && T.ph !== 'attente' && !v ? 'now' : ''}" style="${bg ? 'background:' + bg : ''}">${v ? tot : k+1}</span>`; }).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-skip="${t}" ${['intro','situation','question','reveal'].includes(T.ph) ? '' : 'disabled'}>Forcer la suite</button></div></article>`; }).join('');
   if (demo) h += `<div class="panel"><div class="row" style="justify-content:space-between"><span class="say" style="flex:1 1 300px">Mode démo : 3 téléphones par équipe sont simulés ci-dessous. Clique dans chacun pour voter, comme le feront tes joueurs chez eux.</span>
-    <span class="row"><button class="btn ghost sm" id="reset">${confirmReset ? 'Confirmer : tout remettre à zéro ?' : 'Nouvelle partie'}</button><button class="btn" id="kick" ${TEAMS.some(t => st.teams[t].ph === 'attente') ? '' : 'disabled'}>Coup d'envoi</button></span></div></div>`;
+    <span class="row"><button class="btn ghost sm" id="reset">${confirmReset ? 'Confirmer : tout remettre à zéro ?' : 'Nouvelle partie'}</button>${demo || inClaude() ? '' : `<button class="btn ghost sm" id="newlinks">${confirmNew ? 'Confirmer : déconnecter tout le monde ?' : 'Nouveaux liens (nouveau groupe)'}</button>`}<button class="btn" id="kick" ${TEAMS.some(t => st.teams[t].ph === 'attente') ? '' : 'disabled'}>Coup d'envoi</button></span></div></div>`;
   else h += `<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Liens à envoyer dans le chat Teams de chaque équipe</h3>
       <span class="net ${netUp ? 'on' : ''}"><i></i>${netUp ? 'Connecté au direct' : 'Connexion au direct…'}</span></div>
     <div class="links">${TEAMS.map(t => `<div><b style="color:${COL[t]}">${esc(teamName(t))}</b><code>${esc(linkFor(t))}</code><div class="row"><button class="btn sm" data-copy="${t}">Copier le lien</button><a class="btn ghost sm" href="${esc(linkFor(t))}" target="_blank" rel="noopener">Tester</a></div></div>`).join('')}</div>
     <div class="row" style="margin-top:12px;justify-content:space-between"><span class="hint">Garde cet écran ouvert pendant toute la partie : c'est lui qui arbitre.</span>
-    <span class="row"><button class="btn ghost sm" id="reset">${confirmReset ? 'Confirmer : tout remettre à zéro ?' : 'Nouvelle partie'}</button><button class="btn" id="kick" ${TEAMS.some(t => st.teams[t].ph === 'attente') ? '' : 'disabled'}>Coup d'envoi</button></span></div></div>`;
+    <span class="row"><button class="btn ghost sm" id="reset">${confirmReset ? 'Confirmer : tout remettre à zéro ?' : 'Nouvelle partie'}</button>${demo || inClaude() ? '' : `<button class="btn ghost sm" id="newlinks">${confirmNew ? 'Confirmer : déconnecter tout le monde ?' : 'Nouveaux liens (nouveau groupe)'}</button>`}<button class="btn" id="kick" ${TEAMS.some(t => st.teams[t].ph === 'attente') ? '' : 'disabled'}>Coup d'envoi</button></span></div></div>`;
   const dash = $('dash');
   if (h !== dashHtml) { dashHtml = h; const y = dash.scrollTop; dash.innerHTML = h; dash.scrollTop = y; }
   for (const el of dash.querySelectorAll('[data-clk]')) { const T = st.teams[el.dataset.clk]; el.textContent = T && T.left != null ? fmt(Math.ceil(T.left)) : '--'; }
@@ -1640,6 +1640,10 @@ function drawDash() {
 $('dash').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.id === 'kick') { whistle(); TEAMS.forEach(t => { if (H.teams[t].ph === 'attente') H.teams[t].ph = 'intro'; }); hostSave(); broadcast(); }
+  else if (b.id === 'newlinks') { if (confirmNew) { confirmNew = false; // vide la partie en cours : les anciens joueurs sont déconnectés, de nouveaux liens sont créés
+      try { if (net) net.publish(TOPIC(H.code) + '/etat', '', true); } catch (e) {}
+      setTimeout(() => { H = {code: rid(6), b: H.b || 0, g: rid(5), teams: {}}; TEAMS.forEach(t => H.teams[t] = freshTeam()); hostSave(); location.reload(); }, 700); }
+    else { confirmNew = true; drawDash(); setTimeout(() => { confirmNew = false; drawDash(); }, 4000); } }
   else if (b.id === 'reset') { if (confirmReset) { confirmReset = false; hostReset(); } else { confirmReset = true; drawDash(); setTimeout(() => { confirmReset = false; drawDash(); }, 4000); } }
   else if (b.dataset.skip) { const T = H.teams[b.dataset.skip]; if (T.ph === 'question') lock(b.dataset.skip); else advance(b.dataset.skip); }
   else if (b.dataset.copy) { const u = linkFor(b.dataset.copy); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = 'Copié !'; }, () => { b.textContent = 'Copie impossible : sélectionne le lien'; }); setTimeout(drawDash, 1800); }
